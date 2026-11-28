@@ -358,3 +358,30 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .move-line span { flex: 0 0 auto; }
   .move-line select { flex: 1; min-width: 0; margin: 0; }
 </style>`);
+
+/* ----- Arrows at the top of a guide: flick through every guide, folder by folder ----- */
+function guideOrder() {
+  const out = [];
+  (Array.isArray(ui.guides) ? ui.guides : []).forEach((f, fi) => f.guides.forEach((g, gi) => out.push({ fi, gi })));
+  return out;
+}
+const guideAt = () => guideOrder().findIndex(x => x.fi === ui.folder && x.gi === ui.guide);
+
+const guidesBodyBeforeArrows = guidesBody;
+guidesBody = function () {
+  const html = guidesBodyBeforeArrows();
+  if (!Array.isArray(ui.guides) || ui.folder === null || ui.guide === null || ui.guideEditing) return html;
+  const f = ui.guides[ui.folder]; if (!f) return html;
+  const all = guideOrder(), at = guideAt();
+  return `<div class="guide-top">
+      <button class="ghost gt-arrow" data-do="guideFlick" data-step="-1" ${at <= 0 ? 'disabled' : ''} aria-label="Previous guide">‹</button>
+      <span class="gt-mid"><b>${esc(f.icon || '📁')} ${esc(f.folder)}</b><small>${ui.guide + 1} of ${f.guides.length}</small></span>
+      <button class="ghost gt-arrow" data-do="guideFlick" data-step="1" ${at >= all.length - 1 ? 'disabled' : ''} aria-label="Next guide">›</button></div>` + html;
+};
+
+actions.guideFlick = (d, el) => {
+  const n = guideOrder()[guideAt() + +d.step];
+  if (!n) return true;
+  ui.folder = n.fi; actions.guideOpen({ i: n.gi });
+  return true;
+};
