@@ -122,3 +122,32 @@ button.icon.on { filter: none; }
 .about-split > div { padding: 10px; border-radius: 12px; background: rgba(244, 207, 110, .06); border: 1px solid var(--line-soft); font-size: .84rem; }
 .about-split ul { padding-left: 16px; margin: 4px 0 0; }
 .about-date { margin: 12px 0 0; }
+
+/* Tracker: how you felt on the chosen day; Mood/Energy/Focus panel: day arrows */
+.felt-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.felt-row > span { flex: 0 0 auto; margin-right: 2px; }
+.felt-row .felt { flex: 1 1 0; padding: 8px 4px; font-size: .9rem; white-space: nowrap; }
+.felt-row .felt b { font-weight: 700; }
+.day-step { margin: 0 0 6px; }
+.day-step h2 { font-size: 1rem; }
+.day-step button[disabled] { opacity: .3; pointer-events: none; }
+
+/* Settings: Why Shroom Buddies? */
+.why-card { border-color: var(--line); box-shadow: var(--raised), var(--glow); }
+.why-card p { margin: 0 0 10px; line-height: 1.5; }
+.why-card p:last-child { margin-bottom: 0; }
+.why-card h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--gold); }
+
+/* Forum: shared graphs and anonymous posts */
+body:not(.forum-on) .share-graph { display: none; }
+.shared-graph { margin-top: 10px; }
+.shared-graph .stats { margin-top: 8px; }
+.post-as { margin: 4px 0 6px; }
+.fname.anon { font-style: italic; }
+/* Why Shroom Buddies? as a folder you tap open */
+.why-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 2px; background: none; border: 0; box-shadow: none; color: inherit; text-align: left; }
+.why-folder { font-size: 1.9rem; filter: drop-shadow(0 0 8px rgba(244, 207, 110, .6)); }
+.why-title { flex: 1; font-family: Cinzel, Georgia, serif; font-weight: 700; color: var(--gold-hi); font-size: 1.05rem; display: flex; flex-direction: column; gap: 2px; }
+.why-title small { font-family: inherit; font-weight: 400; font-size: .78rem; color: var(--muted); font-family: system-ui, sans-serif; }
+.why-head .chev { font-size: 1.4rem; color: var(--gold); }
+.why-body { margin-top: 10px; }

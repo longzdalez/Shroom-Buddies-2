@@ -14,7 +14,22 @@ service cloud.firestore {
     function clean(s) {
       return !s.lower().matches('(?s).*(\\bsell|selling|seller|for sale|vendor|\\bplug\\b|dm me|pm me|telegram|wickr|whatsapp me|snapchat|cash app|paypal me|venmo|bitcoin|crypto|price per).*');
     }
-    function topicOk(t) { return t in ['intro', 'micro', 'journeys', 'practices', 'resources', 'general']; }
+    function topicOk(t) { return t in ['intro', 'micro', 'progress', 'journeys', 'practices', 'resources', 'general']; }
+    // a shared graph: numbers only, at most 92 days
+    function chartOk(d) {
+      return !('chart' in d) || (d.chart is map && d.chart.keys().hasOnly(['range', 'lines', 'days'])
+        && d.chart.range is int && d.chart.lines is list && d.chart.lines.size() <= 8
+        && d.chart.days is list && d.chart.days.size() <= 92);
+    }
+    // posted with your username, or anonymously (no forum ID on the post; a private owner note proves it's yours)
+    function whoOk(d, threadId) {
+      return (d.get('anon', false) == false && d.uid == uid() && d.name == me().name && d.lastName == me().name)
+        || (d.get('anon', false) == true && d.uid == 'anon' && d.name == 'Anonymous buddy' && d.lastName == 'Anonymous buddy'
+            && getAfter(/databases/$(db)/documents/threads/$(threadId)/owner/o).data.uid == uid());
+    }
+    function anonOwner(threadId) {
+      return get(/databases/$(db)/documents/threads/$(threadId)/owner/o).data.uid == uid();
+    }
 
     // usernames/{lowercase name} → {uid, name, created}: makes every username unique
     match /usernames/{key} {
@@ -40,14 +55,14 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && userId == uid());
     }
 
-    // threads/{id} → {topic, title, body, uid, name, created, lastAt, lastName, replyCount, hidden}
+    // threads/{id} → {topic, title, body, uid, name, created, lastAt, lastName, replyCount, hidden, chart?, anon?}
+    // anonymous posts: uid 'anon', name 'Anonymous buddy'; the real owner is in threads/{id}/owner/o
     match /threads/{threadId} {
       allow read: if signedIn();
       allow create: if member()
-        && request.resource.data.keys().hasOnly(['topic', 'title', 'body', 'uid', 'name', 'created', 'lastAt', 'lastName', 'replyCount', 'hidden'])
-        && request.resource.data.uid == uid()
-        && request.resource.data.name == me().name
-        && request.resource.data.lastName == me().name
+        && request.resource.data.keys().hasOnly(['topic', 'title', 'body', 'uid', 'name', 'created', 'lastAt', 'lastName', 'replyCount', 'hidden', 'chart', 'anon'])
+        && whoOk(request.resource.data, threadId)
+        && chartOk(request.resource.data)
         && topicOk(request.resource.data.topic)
         && text(request.resource.data.title, 120) && text(request.resource.data.body, 4000)
         && clean(request.resource.data.title) && clean(request.resource.data.body)
@@ -62,7 +77,19 @@ service cloud.firestore {
           && request.resource.data.lastAt == request.time
           && request.resource.data.lastName == me().name)
         || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']));
-      allow delete: if isAdmin() || (signedIn() && resource.data.uid == uid());
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == uid())
+        || (signedIn() && resource.data.uid == 'anon' && anonOwner(threadId));
+
+      // threads/{id}/owner/o → {uid}: who posted an anonymous post. Only they and moderators can read it.
+      match /owner/{o} {
+        allow create: if member() && o == 'o'
+          && request.resource.data.keys().hasOnly(['uid'])
+          && request.resource.data.uid == uid()
+          && !exists(/databases/$(db)/documents/threads/$(threadId))
+          && getAfter(/databases/$(db)/documents/threads/$(threadId)).data.uid == 'anon';
+        allow get: if isAdmin() || (signedIn() && resource.data.uid == uid());
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == uid());
+      }
 
       // threads/{id}/replies/{id} → {body, uid, name, created, hidden}
       match /replies/{replyId} {

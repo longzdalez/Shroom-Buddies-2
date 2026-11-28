@@ -1,5 +1,5 @@
 /* Shroom Buddies: "About & legal" folders in Settings (AI Handiwork, Waiver, Privacy).
-   Loaded after app-v5.js. Adds a card to the end of Settings. */
+   Loaded after app-v6.js. Adds a card to the end of Settings. */
 'use strict';
 
 const ABOUT_UPDATED = '22 November 2026';
@@ -99,3 +99,29 @@ actions.copyAppLink = async (d, el) => {
   toast(ok ? 'Link copied. Paste it into a message.' : SHARE_URL);
   if (ok && el) sparkleFrom(el, 14, 50);
 };
+
+/* ----- Why Shroom Buddies? (very top of Settings) ----- */
+function whyCard() {
+  const open = !!ui.whyOpen;
+  return `<div class="card why-card ${open ? 'open' : ''}">
+    <button class="why-head" data-do="whyToggle" aria-expanded="${open}"><span class="why-folder">${open ? '📂' : '📁'}</span>
+      <span class="why-title">✨ Why Shroom Buddies?<small>${open ? 'Tap to close' : 'Tap to open: what the app is for'}</small></span><span class="chev">${open ? '⌄' : '›'}</span></button>
+    ${open ? `<div class="folder-body why-body">
+    <p>Many people find that psilocybin mushrooms, together with looking after themselves, lift their <b>mood</b>, <b>energy</b> and <b>focus</b>. Shroom Buddies is here to help you see whether that's true for <b>you</b>.</p>
+    <p>Each day you can note how you feel, your mushroom days, your practices, what you eat and your journal. Over time the <b>📈 Graph</b> puts it all side by side, so you can see in front of your own eyes what seems to make a difference for you.</p>
+    <p>None of it is compulsory: add as much or as little as you like. But the more you put in, the clearer your picture becomes. Seeing your own progress can build belief, and belief can help keep you going.</p>
+    <h3>💬 More than a tracker</h3>
+    <p>Shroom Buddies is also a community. In our private forum for like-minded people, the <b>Message Centre</b>, you can share your experiences, ask questions and support each other, anonymously under a username if you prefer.${(ui.site || {}).firebase ? ' Tap the 💬 bubble at the top to join in.' : ' <i>(Coming soon.)</i>'}</p>
+    <p><b>We're here to help.</b> Reach us through the forum and we'll give you as much guidance as we can, from the wisdom of our experience and research.</p>
+    <p>Together we want to spread the word about the growing medical research into psilocybin, and how it may be part of a healthier, more mindful life.</p>
+    <h3>🧭 Our position</h3>
+    <p>Shroom Buddies does <b>not</b> promote the use of illegal substances or breaking the law. It's for people who are already interested in psilocybin, who are thinking about it, or who have been using it.</p>
+    <p>There is very little real, solid guidance out there to turn to, so we've taken it upon ourselves to create something that educates and guides as much as we possibly can.</p>
+    <p>More and more evidence is emerging from clinical research about the possible benefits of psilocybin, including for <b>depression</b>, <b>PTSD</b>, <b>addiction</b> and <b>anxiety</b>. Many people also describe a deep release of trauma held in the body and mind: the kind of trauma that holds us back.</p>
+    <p>Many people use microdoses and larger doses for their health and wellbeing, and we're only just beginning to understand everything psilocybin may help with. Our guidance comes from a place of <b>experience</b>: what we have lived and learned ourselves, rather than what we've simply been told.</p>
+    <p class="muted small-text">Everything you log in the tracker stays private on this phone. Only what you post in the forum is shared.</p></div>` : ''}</div>`;
+}
+actions.whyToggle = () => { ui.whyOpen = !ui.whyOpen; drawSheet(true); return true; };
+
+const settingsBodyBeforeWhy = settingsBody;
+settingsBody = function () { return whyCard() + settingsBodyBeforeWhy(); };
