@@ -107,5 +107,52 @@
     "image": ""
    }
   ]
+ },
+ {
+  "folder": "Growth Strategies",
+  "icon": "🌱",
+  "cover": "",
+  "guides": [
+   {
+    "title": "Introduction",
+    "file": "growth/01_introduction.md",
+    "image": ""
+   },
+   {
+    "title": "Mindset",
+    "file": "growth/02_mindset.md",
+    "image": ""
+   },
+   {
+    "title": "Your Story",
+    "file": "growth/03_your_story.md",
+    "image": ""
+   },
+   {
+    "title": "Step 1: Choose Your Focus",
+    "file": "growth/04_step1_choose_your_focus.md",
+    "image": ""
+   },
+   {
+    "title": "Step 2: Reflect Beforehand",
+    "file": "growth/05_step2_reflect_beforehand.md",
+    "image": ""
+   },
+   {
+    "title": "Step 3: During the Journey",
+    "file": "growth/06_step3_during_the_journey.md",
+    "image": ""
+   },
+   {
+    "title": "Step 4: Integration",
+    "file": "growth/07_step4_integration.md",
+    "image": ""
+   },
+   {
+    "title": "Why It May Help",
+    "file": "growth/08_why_it_may_help.md",
+    "image": ""
+   }
+  ]
  }
 ]
