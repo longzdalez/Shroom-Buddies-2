@@ -31,7 +31,7 @@ const FORUM_RULES = [
 
 /* ================= Saved on this phone ================= */
 
-S.forum = store.get('forum', {});   // {name, joined, asked, follow: [threadId], seen: {threadId: ms}, lastPost: ms}
+S.forum = store.get('forum', {});   // {name, joined, asked, public, follow: [threadId], seen: {threadId: ms}, lastPost: ms, mine}
 KEYS.push('forum');
 const saveForum = () => save('forum');
 const ANON = 'Anonymous buddy';
@@ -46,9 +46,9 @@ const F = {
   view: 'home',         // home | topic | thread | compose | activity | profile | reports
   topic: null, threadId: null, thread: null, replies: [],
   list: null,           // threads shown in a list (or null while loading)
-  activity: null, reports: null,
+  activity: null, reports: null, members: null,
   draft: '', newTitle: '', newBody: '',
-  unsub: [], unread: false, error: '', blocked: false,
+  unsub: [], unread: 0, error: '', blocked: false,
   share: null,          // the graph being shared {range, show, anon}
   ownerName: {},        // moderators only: who posted an anonymous post
 };
@@ -87,7 +87,11 @@ function forumConnect() {
       try {
         const me = await F.db.collection('users').doc(F.uid).get();
         if (!me.exists) { S.forum.name = ''; saveForum(); }
-        else if (me.data().blocked) F.blocked = true;
+        else {
+          if (me.data().blocked) F.blocked = true;
+          const listed = (await F.db.collection('members').doc(F.uid).get()).exists;
+          if (S.forum.public !== listed) { S.forum.public = listed; saveForum(); }
+        }
       } catch {}
     }
     return F;
@@ -113,14 +117,27 @@ function follow(id) {
   S.forum.follow = [...new Set([id, ...(S.forum.follow || [])])].slice(0, 60);
   saveForum();
 }
-function markSeen(id, ms) { S.forum.seen = S.forum.seen || {}; S.forum.seen[id] = ms || Date.now(); saveForum(); }
+function markSeen(id, ms) {
+  S.forum.seen = S.forum.seen || {}; S.forum.seen[id] = ms || Date.now(); saveForum();
+  if (F.activity) setForumCount(countNew());
+}
 
 /* ================= Header button and "new" dot ================= */
 
-function setForumDot(on) {
-  F.unread = !!on;
-  const b = $('#forumBtn'); if (b) b.classList.toggle('unread', F.unread);
+// The number on the 💬 button: how many posts you started, replied to or follow have new replies.
+// Each one clears when you open that post.
+function setForumCount(n) {
+  F.unread = Math.max(0, n | 0);
+  const b = $('#forumBtn');
+  if (b) {
+    b.classList.toggle('unread', F.unread > 0);
+    const dot = b.querySelector('.chat-dot'); if (dot) dot.textContent = F.unread > 9 ? '9+' : F.unread || '';
+    b.setAttribute('aria-label', F.unread ? `Message Centre, ${F.unread} with new replies` : 'Message Centre');
+  }
+  // the number on the home-screen icon too, on phones that support it
+  try { if (F.unread && navigator.setAppBadge) navigator.setAppBadge(F.unread).catch(() => {}); else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch {}
 }
+const countNew = () => (F.activity || []).filter(isNew).length;
 
 // Look for new replies in threads you follow.
 async function checkForumActivity() {
@@ -129,10 +146,11 @@ async function checkForumActivity() {
     await forumConnect();
     const items = await fetchFollowed();
     F.activity = items;
-    setForumDot(items.some(isNew));
+    setForumCount(items.filter(isNew).length);
   } catch {}
 }
-const isNew = t => tsMs(t.lastAt) > ((S.forum.seen || {})[t.id] || 0) && t.lastName && t.lastName !== S.forum.name;
+const isNew = t => tsMs(t.lastAt) > ((S.forum.seen || {})[t.id] || 0) && t.lastName && t.lastName !== S.forum.name
+  && !(t.lastName === ANON && isMine(t));
 
 async function fetchFollowed() {
   const ids = (S.forum.follow || []).slice(0, 30), out = [];
@@ -148,12 +166,24 @@ async function fetchFollowed() {
 function joinHTML() {
   return `<p class="muted">Choose a username for the Shroom Buddies community. <b>Only your username is ever shown.</b> No email, name or other details are needed.</p>
     <input id="fName" placeholder="Username (3 to 20 letters, numbers or _)" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <div class="label-small">How would you like to appear?</div>
+    ${visChoiceHTML('fVis', false)}
     <div class="forum-rules"><b>Community rules</b><ol>${FORUM_RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
     <label class="check-line"><input type="checkbox" id="fAge"> I am 18 or over</label>
     <label class="check-line"><input type="checkbox" id="fRules"> I agree to the community rules</label>
     <div class="row mt"><button class="ghost" data-do="forumLater">Later</button><button data-do="forumJoin">Join</button></div>
     <p class="muted small-text mt">You can do this any time from the 💬 button at the top. Your tracker and journal stay private on your phone either way.</p>`;
 }
+
+// Public: your username is shown in the 👥 Members list. Private: you're counted, but not listed.
+// Either way, your posts show your username.
+function visChoiceHTML(name, isPublic) {
+  return `<div class="vis-choice">
+    <label class="vis-opt"><input type="radio" name="${name}" value="public" ${isPublic ? 'checked' : ''}><span><b>🌍 Public</b><small>Your username is shown in the Members list, so others can see you're part of the community.</small></span></label>
+    <label class="vis-opt"><input type="radio" name="${name}" value="private" ${isPublic ? '' : 'checked'}><span><b>🔒 Private</b><small>You're counted as a member, but your username isn't listed.</small></span></label></div>
+    <p class="muted small-text">Either way, only your username is ever shown on your posts. You can change this any time under 👤 You.</p>`;
+}
+const chosenVis = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value === 'public';
 
 function askToJoin() { openPopup('💬 Join the community', joinHTML()); setTimeout(() => $('#fName')?.focus(), 300); }
 
@@ -173,7 +203,7 @@ async function maybeAskToJoin() {
 /* ================= Message Centre views ================= */
 
 function forumTabs() {
-  return `<div class="tabs forum-tabs">${[['home', '💬 Forum'], ['activity', `🔔 Activity${F.unread ? ' •' : ''}`], ['profile', '👤 You']].map(([v, l]) =>
+  return `<div class="tabs forum-tabs">${[['home', '💬 Forum'], ['activity', `🔔 Activity${F.unread ? ` <span class="tab-count">${F.unread}</span>` : ''}`], ['members', '👥 Members'], ['profile', '👤 You']].map(([v, l]) =>
     `<button class="${F.view === v || (v === 'home' && ['topic', 'thread', 'compose'].includes(F.view)) ? 'on' : ''}" data-do="forumTab" data-v="${v}">${l}</button>`).join('')}</div>`;
 }
 const loadingHTML = '<div class="card muted center">Loading…</div>';
@@ -199,6 +229,7 @@ function forumBody() {
   if (F.view === 'share') return forumShare();
   if (F.view === 'activity') return forumTabs() + forumActivity();
   if (F.view === 'profile') return forumTabs() + forumProfile();
+  if (F.view === 'members') return forumTabs() + forumMembers();
   if (F.view === 'reports') return forumReports();
   return forumTabs() + forumHome();
 }
@@ -266,10 +297,14 @@ function forumActivity() {
 }
 
 function forumProfile() {
-  return `<div class="card"><h2>👤 ${esc(S.forum.name)}</h2>
+  return `<div class="card"><h2>${S.forum.public ? '🌍' : '🔒'} How you appear</h2>
+      <p class="muted">You're <b>${S.forum.public ? 'Public' : 'Private'}</b>: ${S.forum.public ? 'your username is shown in the 👥 Members list.' : 'you\'re counted as a member, but not listed.'}</p>
+      <div class="tabs vis-tabs"><button class="${S.forum.public ? 'on' : ''}" data-do="forumSetVis" data-v="public">🌍 Public</button><button class="${S.forum.public ? '' : 'on'}" data-do="forumSetVis" data-v="private">🔒 Private</button></div></div>
+    <div class="card"><h2>👤 ${esc(S.forum.name)}</h2>
       <p class="muted">This username is all anyone sees. It's kept on this phone, so if you clear the app's data or change phone you'll choose a new one.</p>
       <div class="forum-rules"><b>Community rules</b><ol>${FORUM_RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
       <button class="ghost wide mt" data-do="forumLeave">Leave the community (remove my username)</button></div>
+
     ${F.isAdmin ? `<div class="card"><h2>🛡️ Moderator</h2><p class="muted">You can hide posts and block usernames from any post.</p>
       <button class="wide" data-do="forumOpenReports">⚑ View reports</button></div>` : ''}
     ${isAdmin() && !F.isAdmin ? `<div class="card"><h2>🛡️ Become the moderator</h2><p class="muted">Your forum ID (needed once, in Firebase):</p>
@@ -283,6 +318,30 @@ function forumReports() {
       <div class="factions">${r.threadId ? `<button class="ghost tiny" data-do="forumOpenThread" data-id="${esc(r.threadId)}">Open post</button>` : ''}
         <button class="ghost tiny" data-do="forumDismiss" data-id="${esc(r.id)}">Dismiss</button></div></div>`).join('')
       : '<div class="card muted">No reports. 🌿</div>'}`;
+}
+
+function forumMembers() {
+  const M = F.members;
+  if (!M) return loadingHTML;
+  const pub = M.list.length, total = Math.max(M.total, pub), priv = total - pub;
+  return `<div class="card center members-head"><div class="members-count">${total}</div>
+      <div class="members-label">${total === 1 ? 'member' : 'members'} in the Shroom Buddies community</div>
+      <div class="members-split"><span>🌍 ${pub} public</span><span>🔒 ${priv} private</span></div></div>
+    <div class="sec">Public members</div>
+    ${pub ? `<div class="card member-list">${M.list.map(m => `<span class="member-chip ${m.id === F.uid ? 'me' : ''}">${esc(m.name)}</span>`).join('')}</div>`
+      : '<div class="card muted">No public members yet.</div>'}
+    <p class="muted small-text center">Private members are counted but not listed. Change how you appear under 👤 You.</p>`;
+}
+
+async function loadMembers() {
+  F.members = null; drawSheet(true);
+  try {
+    const [stats, snap] = await Promise.all([F.db.collection('stats').doc('community').get(), F.db.collection('members').limit(1000).get()]);
+    const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+    list.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' }));
+    F.members = { total: stats.exists ? +stats.data().members || 0 : 0, list };
+  } catch { F.members = { total: 0, list: [] }; toast('Could not load members. Check your internet.'); }
+  if (F.view === 'members') drawSheet(true);
 }
 
 sheets.forum = () => ({
@@ -361,11 +420,13 @@ Object.assign(actions, {
       await forumConnect();
       const key = name.toLowerCase(), taken = await F.db.collection('usernames').doc(key).get();
       if (taken.exists && taken.data().uid !== F.uid) { toast('That username is taken. Please try another.'); return true; }
-      const batch = F.db.batch();
+      const pub = chosenVis('fVis'), batch = F.db.batch();
       batch.set(F.db.collection('usernames').doc(key), { uid: F.uid, name, created: FV().serverTimestamp() });
       batch.set(F.db.collection('users').doc(F.uid), { name, created: FV().serverTimestamp() });
+      batch.set(F.db.collection('stats').doc('community'), { members: FV().increment(1) }, { merge: true });
+      if (pub) batch.set(F.db.collection('members').doc(F.uid), { name, since: FV().serverTimestamp() });
       await batch.commit();
-      Object.assign(S.forum, { name, joined: today(), asked: true }); saveForum();
+      Object.assign(S.forum, { name, joined: today(), asked: true, public: pub }); saveForum();
       closePopup(); celebrate(); toast(`✨ Welcome, ${name}!`);
       if (F.share) { F.view = 'share'; if (!ui.sheet || ui.sheet.type !== 'forum') openSheet({ type: 'forum' }); else drawSheet(true); }
       else if (!ui.sheet || ui.sheet.type !== 'forum') openForum(); else { F.view = 'home'; loadLatest(); }
@@ -377,7 +438,8 @@ Object.assign(actions, {
   forumTab: d => {
     stopLive(); F.view = d.v;
     if (d.v === 'home') loadLatest();
-    if (d.v === 'activity') { F.activity = null; fetchFollowed().then(a => { F.activity = a; setForumDot(false); drawSheet(true); }).catch(() => { F.activity = []; drawSheet(true); }); }
+    if (d.v === 'members') loadMembers();
+    if (d.v === 'activity') { F.activity = null; fetchFollowed().then(a => { F.activity = a; setForumCount(countNew()); drawSheet(true); }).catch(() => { F.activity = []; drawSheet(true); }); }
     drawSheet(true); return true;
   },
   forumOpenTopic: d => { stopLive(); F.view = 'topic'; F.topic = d.id; loadTopic(d.id); return true; },
@@ -482,6 +544,18 @@ Object.assign(actions, {
     catch { toast('Could not dismiss.'); }
     return true;
   },
+  forumSetVis: async d => {
+    const pub = d.v === 'public';
+    if (pub === !!S.forum.public) return true;
+    try {
+      const ref = F.db.collection('members').doc(F.uid);
+      if (pub) await ref.set({ name: S.forum.name, since: FV().serverTimestamp() }); else await ref.delete();
+      S.forum.public = pub; saveForum();
+      toast(pub ? '🌍 You\'re now Public: listed in Members' : '🔒 You\'re now Private: not listed');
+      drawSheet(true);
+    } catch { toast('Could not change it. Check your internet and try again.'); }
+    return true;
+  },
   forumCopyId: async () => { toast(await copyText(F.uid) ? 'Forum ID copied' : F.uid); return true; },
   forumLeave: async () => {
     if (!confirm('Remove your username? Your posts stay, but you\'ll need to choose a new username to post again.')) return true;
@@ -489,9 +563,11 @@ Object.assign(actions, {
       const batch = F.db.batch();
       batch.delete(F.db.collection('usernames').doc(S.forum.name.toLowerCase()));
       batch.delete(F.db.collection('users').doc(F.uid));
+      batch.delete(F.db.collection('members').doc(F.uid));
+      batch.set(F.db.collection('stats').doc('community'), { members: FV().increment(-1) }, { merge: true });
       await batch.commit();
     } catch {}
-    S.forum.name = ''; saveForum(); F.view = 'home'; toast('You have left the community'); drawSheet(true);
+    S.forum.name = ''; S.forum.public = false; saveForum(); F.view = 'home'; toast('You have left the community'); drawSheet(true);
     return true;
   },
 });
