@@ -74,7 +74,22 @@ actions.aboutTab = (d, el) => {
 
 /* ----- Share the app (top of Settings) ----- */
 const SHARE_URL = 'https://longzdalez.github.io/Shroom-Buddies-2/';
-const SHARE_TEXT = 'Shroom Buddies: a free app for microdosing check-ins, a tracker, journal, practices and guides. Everything stays private on your own phone. Open the link, then add it to your home screen:';
+const shareText = () => [
+  '🍄 Shroom Buddies: a free app',
+  '',
+  'A free companion for anyone using psilocybin mushrooms for healing and wellbeing.',
+  '',
+  '✨ Check in your mood, energy and focus each day',
+  '🍄 Log your mushroom days, practices and journal',
+  '📈 See on a graph what seems to help you',
+  '📖 Read clear safety and usage guides',
+  (ui.site || {}).firebase ? '💬 A private community forum to share and support each other' : '💬 Community forum coming soon',
+  '',
+  'Everything stays private on your phone. Nothing to buy, nothing to sell.',
+  '18+ · Harm reduction & education · Not medical advice',
+  '',
+  'Open the link, then tap Add to Home screen:',
+].join('\n');
 
 function shareCard() {
   return `<div class="card share-card"><h2>💌 Share Shroom Buddies</h2>
@@ -88,14 +103,14 @@ settingsBody = function () { return shareCard() + settingsBodyBeforeShare(); };
 
 actions.shareApp = async (d, el) => {
   if (navigator.share) {
-    try { await navigator.share({ title: 'Shroom Buddies', text: SHARE_TEXT, url: SHARE_URL }); return; }
+    try { await navigator.share({ title: 'Shroom Buddies', text: shareText(), url: SHARE_URL }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   return actions.copyAppLink(d, el);
 };
 
 actions.copyAppLink = async (d, el) => {
-  const ok = await copyText(SHARE_TEXT + ' ' + SHARE_URL);
+  const ok = await copyText(shareText() + '\n' + SHARE_URL);
   toast(ok ? 'Link copied. Paste it into a message.' : SHARE_URL);
   if (ok && el) sparkleFrom(el, 14, 50);
 };
