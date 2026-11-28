@@ -60,4 +60,4 @@ Admin mode is per phone and is not included in backups.
 ## Updating the app
 When you change files, bump `CACHE` in `sw.js` (e.g. `sb-v26`) so phones pick up the new version.
 
-The main code is in `app-v5.js`; the styles are `style-v3.css` plus `style-v5-extra.css`. For a big update, give them a new number (for example `app-v6.js`), change the two names in `index.html` and `sw.js`, and delete the old ones. New names mean phone downloads never clash with older copies.
+The main code is in `app-v6.js`; the styles are `style-v3.css` plus `style-v5-extra.css`. For a big update, give them a new number (for example `app-v6.js`), change the two names in `index.html` and `sw.js`, and delete the old ones. New names mean phone downloads never clash with older copies.
