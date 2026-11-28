@@ -27,13 +27,18 @@ service cloud.firestore {
         || (d.get('anon', false) == true && d.uid == 'anon' && d.name == 'Anonymous buddy' && d.lastName == 'Anonymous buddy'
             && getAfter(/databases/$(db)/documents/threads/$(threadId)/owner/o).data.uid == uid());
     }
+    // the member count: joining adds exactly 1, leaving takes exactly 1
+    function statsPath() { return /databases/$(db)/documents/stats/community; }
+    function countBefore() { return exists(statsPath()) ? get(statsPath()).data.members : 0; }
+    function countAfter() { return getAfter(statsPath()).data.members; }
     function anonOwner(threadId) {
       return get(/databases/$(db)/documents/threads/$(threadId)/owner/o).data.uid == uid();
     }
 
-    // usernames/{lowercase name} → {uid, name, created}: makes every username unique
+    // usernames/{lowercase name} → {uid, name, created}: makes every username unique.
+    // You can check one name, but not list them all (so private members stay private).
     match /usernames/{key} {
-      allow read: if true;
+      allow get: if true;
       allow create: if signedIn()
         && key.matches('^[a-z0-9_]{3,20}$')
         && request.resource.data.keys().hasOnly(['uid', 'name', 'created'])
@@ -44,15 +49,38 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == uid());
     }
 
-    // users/{uid} → {name, created, blocked}
+    // users/{uid} → {name, created, blocked}: only you (and moderators) can read yours
     match /users/{userId} {
-      allow read: if signedIn();
+      allow get: if signedIn() && (userId == uid() || isAdmin());
+      allow list: if isAdmin();
       allow create: if signedIn() && userId == uid()
         && request.resource.data.keys().hasOnly(['name', 'created'])
         && request.resource.data.created == request.time
-        && getAfter(/databases/$(db)/documents/usernames/$(request.resource.data.name.lower())).data.uid == uid();
+        && getAfter(/databases/$(db)/documents/usernames/$(request.resource.data.name.lower())).data.uid == uid()
+        && countAfter() == countBefore() + 1;
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked']);
+      allow delete: if isAdmin() || (signedIn() && userId == uid() && countAfter() == countBefore() - 1);
+    }
+
+    // members/{uid} → {name, since}: Public members, shown in the 👥 Members list
+    match /members/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && userId == uid()
+        && request.resource.data.keys().hasOnly(['name', 'since'])
+        && request.resource.data.since == request.time
+        && getAfter(/databases/$(db)/documents/users/$(uid())).data.name == request.resource.data.name;
       allow delete: if isAdmin() || (signedIn() && userId == uid());
+    }
+
+    // stats/community → {members}: how many members there are (public and private)
+    match /stats/{statId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && statId == 'community'
+        && request.resource.data.keys().hasOnly(['members'])
+        && ((request.resource.data.members == countBefore() + 1
+              && !exists(/databases/$(db)/documents/users/$(uid())) && existsAfter(/databases/$(db)/documents/users/$(uid())))
+          || (request.resource.data.members == countBefore() - 1
+              && (isAdmin() || (exists(/databases/$(db)/documents/users/$(uid())) && !existsAfter(/databases/$(db)/documents/users/$(uid()))))));
     }
 
     // threads/{id} → {topic, title, body, uid, name, created, lastAt, lastName, replyCount, hidden, chart?, anon?}

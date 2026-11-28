@@ -162,3 +162,24 @@ body:not(.forum-on) .share-graph { display: none; }
 .gt-mid { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; }
 .gt-mid b { font-family: Cinzel, Georgia, serif; color: var(--gold-hi); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gt-mid small { color: var(--muted); font-size: .75rem; }
+
+/* Forum: Public / Private and the Members list */
+.vis-choice { display: grid; gap: 8px; margin: 4px 0 6px; }
+.vis-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(8, 18, 40, .35); cursor: pointer; }
+.vis-opt input { width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 20px; accent-color: var(--orange); box-shadow: none; }
+.vis-opt span { display: flex; flex-direction: column; gap: 2px; }
+.vis-opt small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.vis-opt:has(input:checked) { border-color: var(--line); box-shadow: 0 0 14px rgba(244, 207, 110, .25); }
+.forum-tabs button { padding-left: 4px; padding-right: 4px; font-size: .74rem; white-space: nowrap; }
+.members-count { font-family: Cinzel, Georgia, serif; font-size: 2.6rem; font-weight: 700; color: var(--gold-hi); text-shadow: 0 0 18px rgba(255, 150, 60, .55); line-height: 1.1; }
+.members-label { color: var(--muted); margin-top: 2px; }
+.members-split { display: flex; justify-content: center; gap: 16px; margin-top: 10px; font-weight: 600; }
+.member-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.member-chip { padding: 6px 12px; border-radius: 99px; background: rgba(244, 207, 110, .1); border: 1px solid var(--line-soft); color: var(--gold-hi); font-size: .88rem; }
+.member-chip.me { border-color: var(--orange); color: var(--orange); }
+.vis-tabs { margin-top: 6px; }
+
+/* Message Centre: number badge for new replies */
+#forumBtn .chat-dot { top: -3px; right: -4px; width: auto; height: auto; min-width: 18px; padding: 2px 5px; border-radius: 99px; font: 700 10px/14px system-ui, sans-serif; font-style: normal; color: #fff; text-align: center; }
+#forumBtn.unread .chat-dot { animation: none; }
+.tab-count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--orange); color: #fff; font: 700 10px/16px system-ui, sans-serif; vertical-align: 1px; }
