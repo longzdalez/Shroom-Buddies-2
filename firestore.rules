@@ -14,7 +14,7 @@ service cloud.firestore {
     function clean(s) {
       return !s.lower().matches('(?s).*(\\bsell|selling|seller|for sale|vendor|\\bplug\\b|dm me|pm me|telegram|wickr|whatsapp me|snapchat|cash app|paypal me|venmo|bitcoin|crypto|price per).*');
     }
-    function topicOk(t) { return t in ['intro', 'micro', 'progress', 'journeys', 'practices', 'resources', 'general']; }
+    function topicOk(t) { return t in ['intro', 'micro', 'progress', 'stories', 'journeys', 'practices', 'resources', 'general']; }
     // a shared graph: numbers only, at most 92 days
     function chartOk(d) {
       return !('chart' in d) || (d.chart is map && d.chart.keys().hasOnly(['range', 'lines', 'days'])
