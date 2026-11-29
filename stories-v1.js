@@ -23,13 +23,19 @@ if (typeof FORUM_TOPICS !== 'undefined' && !FORUM_TOPICS.some(t => t.id === 'sto
 
 S.storyDraft = store.get('storyDraft', {});   // {title, before, hope, ...} kept on this phone until shared or saved
 const saveDraft = () => save('storyDraft');
-ui.storyView = 'list';     // list | write
+ui.storyView = 'list';     // list | write | founders | founder | founderEdit
+ui.founders = null;        // founders.json {stories: [{title, text}, {title, text}]}
+ui.founderAt = 0;          // which founder story is open
+S.founderDrafts = store.get('founderDrafts', [{}, {}]);   // the admin's drafts, on this phone only
 ui.stories = null;         // loaded stories, or null while loading
 ui.storyAnon = false;
 
 const forumIsOn = () => !!(typeof forumConfig === 'function' && forumConfig());
 const storyText = d => STORY_PROMPTS.filter(p => (d[p.k] || '').trim()).map(p => `${p.icon} ${p.title}\n${d[p.k].trim()}`).join('\n\n');
 const draftLength = () => storyText(S.storyDraft).length;
+// a short preview without the prompt headings
+const snippet = (text, n) => { const heads = new Set(STORY_PROMPTS.map(p => `${p.icon} ${p.title}`));
+  return String(text || '').split('\n').filter(l => l.trim() && !heads.has(l.trim())).join(' ').slice(0, n); };
 
 /* ----- Guides page: the tile at the bottom ----- */
 const guidesViewBeforeStories = views.guides;
@@ -38,10 +44,71 @@ views.guides = () => guidesViewBeforeStories() + `<div class="heading">Personal 
     <span class="tile-main"><span class="tile-label">Personal Experiences</span><span class="tile-sub">How mushrooms have helped people. Read, or share your own, anonymously if you like.</span></span><span class="chev">›</span></button>`;
 
 /* ----- The Personal Experiences panel ----- */
-sheets.stories = () => ({
-  title: '🌱 Personal Experiences',
-  body: ui.storyView === 'write' ? storyWriteBody() : storyListBody(),
-  back: ui.storyView === 'write' ? 'storyBack' : null,
+sheets.stories = () => {
+  const v = ui.storyView;
+  const body = v === 'write' ? storyWriteBody() : v === 'founders' ? foundersBody() : v === 'founder' ? founderReadBody()
+    : v === 'founderEdit' ? founderEditBody() : storyListBody();
+  return { title: v.startsWith('founder') ? '✨ From the Founders' : '🌱 Personal Experiences', body, back: v === 'list' ? null : 'storyBack' };
+};
+
+/* ----- From the Founders: two experiences, written only by the admin, published for everyone ----- */
+const founderList = () => { const f = ui.founders && Array.isArray(ui.founders.stories) ? ui.founders.stories : []; return [0, 1].map(i => f[i] || { title: '', text: '' }); };
+const founderReady = f => !!(f.text || '').trim();
+// show a story with its prompt headings (lines like "🌑 Where I was") as small headings
+function storyHTML(text) {
+  const heads = new Set(STORY_PROMPTS.map(p => `${p.icon} ${p.title}`));
+  return String(text || '').split('\n').map(l => heads.has(l.trim()) ? `<h3 class="story-h">${esc(l.trim())}</h3>` : l.trim() ? `<p>${esc(l)}</p>` : '').join('');
+}
+
+function foundersTile() {
+  const n = founderList().filter(founderReady).length;
+  return `<button class="card tile-card founders-tile" data-do="foundersOpen"><span class="tile-icon">✨</span>
+    <span class="tile-main"><span class="tile-label">From the Founders</span><span class="tile-sub">${n ? `${n === 2 ? 'Two personal experiences' : 'A personal experience'} from the people who made Shroom Buddies` : 'Coming soon: personal experiences from the people who made Shroom Buddies'}</span></span><span class="chev">›</span></button>`;
+}
+
+function foundersBody() {
+  return `<p class="muted center founders-lead">Personal experiences from the people behind Shroom Buddies.</p>
+    ${founderList().map((f, i) => `<div class="card founder-card">
+      ${founderReady(f) ? `<button class="founder-open" data-do="founderRead" data-i="${i}"><b>${esc(f.title || 'A personal experience')}</b>
+          <span class="story-snip">${esc(snippet(f.text, 160))}…</span><span class="founder-more">Read ›</span></button>`
+        : `<p class="muted"><b>Experience ${i + 1}</b><br>Coming soon.</p>`}
+      ${isAdmin() ? `<button class="ghost small mt" data-do="founderEdit" data-i="${i}">✏️ ${founderReady(f) ? 'Edit' : 'Write'} experience ${i + 1}</button>` : ''}</div>`).join('')}
+    ${isAdmin() ? '<p class="muted small-text center">Only you see the edit buttons (you\'re signed in as admin).</p>' : ''}`;
+}
+
+function founderReadBody() {
+  const f = founderList()[ui.founderAt];
+  return `<div class="card founder-read"><h2>${esc(f.title || 'A personal experience')}</h2>${storyHTML(f.text)}
+    <p class="muted small-text mt">A personal experience, shared to help others. Not medical advice.</p></div>
+    ${isAdmin() ? `<button class="ghost wide" data-do="founderEdit" data-i="${ui.founderAt}">✏️ Edit this experience</button>` : ''}`;
+}
+
+function founderEditBody() {
+  const i = ui.founderAt, live = founderList()[i], d = S.founderDrafts[i] || (S.founderDrafts[i] = {});
+  if (!d.started && founderReady(live)) {   // start from the published version
+    d.title = live.title; STORY_PROMPTS.forEach(p => { d[p.k] = ''; });
+    const parts = String(live.text).split(/\n(?=\S+ [^\n]+\n)/); let any = false;
+    for (const part of parts) { const [h, ...rest] = part.split('\n'); const p = STORY_PROMPTS.find(q => `${q.icon} ${q.title}` === h.trim()); if (p) { d[p.k] = rest.join('\n').trim(); any = true; } }
+    if (!any) d[STORY_PROMPTS[0].k] = live.text;
+    d.started = true; save('founderDrafts');
+  }
+  return `<div class="card" data-form><h2>✏️ Experience ${i + 1}</h2>
+      <p class="muted">Use the prompts as gentle guides. Skip any that don't fit. Saved on this phone as you type; nobody sees it until you publish.</p>
+      <input id="fdTitle" data-fdkeep="title" placeholder="Title" maxlength="120" value="${esc(d.title || '')}"></div>
+    ${STORY_PROMPTS.map(p => `<div class="card story-prompt"><div class="sp-head"><span class="sp-icon">${p.icon}</span><b>${p.title}</b></div>
+      <textarea data-fdkeep="${p.k}" placeholder="${esc(p.starters[0])}">${esc(d[p.k] || '')}</textarea></div>`).join('')}
+    <div class="card"><button class="wide" data-do="founderPublish">🌍 Publish for everyone</button><div id="founderSteps"></div></div>`;
+}
+
+async function loadFounders() {
+  try { ui.founders = await getJSON('founders.json'); } catch { ui.founders = ui.founders || { stories: [] }; }
+  if (ui.sheet && ui.sheet.type === 'stories') drawSheet(true);
+}
+
+document.body.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.fdkeep; if (!k) return;
+  const d = S.founderDrafts[ui.founderAt] || (S.founderDrafts[ui.founderAt] = {});
+  d[k] = e.target.value; d.started = true; save('founderDrafts');
 });
 
 function storyListBody() {
@@ -53,8 +120,8 @@ function storyListBody() {
   else list = ui.stories.map(t => `<button class="card tile-card story-row" data-do="storyOpen" data-id="${esc(t.id)}">
       <span class="tile-main"><span class="tile-label">${esc(t.title)}</span>
         <span class="tile-sub">${t.uid === 'anon' ? '🕶️ ' : ''}${esc(t.name || 'someone')} · 💬 ${t.replyCount || 0} · ${ago(t.created)}</span>
-        <span class="story-snip">${esc(String(t.body || '').replace(/^\S+ [^\n]+\n/, '').slice(0, 140))}…</span></span><span class="chev">›</span></button>`).join('');
-  return `<div class="card story-intro">
+        <span class="story-snip">${esc(snippet(t.body, 140))}…</span></span><span class="chev">›</span></button>`).join('');
+  return `${foundersTile()}<div class="card story-intro">
       <p>Real experiences from people who have used psilocybin mushrooms on their healing journey: where they were, what they experienced, and what shifted.</p>
       <p class="muted small-text">Everyone's journey is different. These are personal experiences, not medical advice.</p>
       <button class="wide" data-do="storyWrite">✍️ ${hasDraft ? 'Carry on writing your experience' : 'Share your experience'}</button></div>
@@ -103,13 +170,32 @@ document.body.addEventListener('input', e => {
 // fresh list each time the panel opens
 const openSheetBeforeStories = openSheet;
 openSheet = function (s, fromEl) {
-  if (s && s.type === 'stories') { ui.storyView = 'list'; ui.stories = null; setTimeout(() => forumIsOn() ? loadStories() : null, 0); }
+  if (s && s.type === 'stories') { ui.storyView = 'list'; ui.stories = null; setTimeout(() => { loadFounders(); if (forumIsOn()) loadStories(); }, 0); }
   return openSheetBeforeStories(s, fromEl);
 };
 
 Object.assign(actions, {
   storyWrite: () => { ui.storyView = 'write'; drawSheet(true); $('#sheetBody').scrollTop = 0; return true; },
-  storyBack: () => { ui.storyView = 'list'; drawSheet(true); if (forumIsOn() && ui.stories === null) loadStories(); return true; },
+  storyBack: () => {
+    ui.storyView = ui.storyView === 'founder' || ui.storyView === 'founderEdit' ? 'founders' : 'list';
+    drawSheet(true); $('#sheetBody').scrollTop = 0;
+    if (ui.storyView === 'list' && forumIsOn() && ui.stories === null) loadStories();
+    return true;
+  },
+  foundersOpen: () => { ui.storyView = 'founders'; drawSheet(true); $('#sheetBody').scrollTop = 0; return true; },
+  founderRead: d => { ui.founderAt = +d.i; ui.storyView = 'founder'; drawSheet(true); $('#sheetBody').scrollTop = 0; return true; },
+  founderEdit: d => { if (!isAdmin()) return true; ui.founderAt = +d.i; ui.storyView = 'founderEdit'; drawSheet(true); $('#sheetBody').scrollTop = 0; return true; },
+  founderPublish: async () => {
+    if (!isAdmin()) return true;
+    const d = S.founderDrafts[ui.founderAt] || {}, text = storyText(d);
+    if (!text) { toast('Write a little first, under any prompt.'); return true; }
+    const stories = founderList().map(f => ({ title: f.title || '', text: f.text || '' }));
+    stories[ui.founderAt] = { title: (d.title || '').trim() || 'A personal experience', text };
+    const json = JSON.stringify({ stories }, null, 2) + '\n';
+    $('#founderSteps').innerHTML = publishSteps(await copyText(json), json, 'founders.json', 'founders\' experiences');
+    ui.founders = { stories };   // show it on this phone straight away
+    return true;
+  },
   storyAnon: d => { ui.storyAnon = d.v === '1'; drawSheet(true); return true; },
   storyStarter: d => {
     const box = $('#st_' + d.k); if (!box) return true;
@@ -178,4 +264,15 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .sp-starters button { font-size: .76rem; padding: 5px 9px; font-style: italic; }
   .story-prompt textarea { min-height: 96px; margin: 0; }
   .story-len.over { color: var(--orange, #ff8a2a); font-weight: 700; }
+  .founders-tile { border: 1px solid rgba(244, 207, 110, .75); box-shadow: 0 0 22px rgba(255, 170, 60, .35), inset 0 0 18px rgba(244, 207, 110, .12); background: linear-gradient(135deg, rgba(244, 207, 110, .22), rgba(20, 38, 74, .9) 60%); }
+  .founders-tile .tile-label { font-family: Cinzel, Georgia, serif; color: var(--gold-hi, #fff2c2); font-weight: 700; }
+  .founders-tile .tile-sub { white-space: normal; }
+  .founders-tile .tile-icon { filter: drop-shadow(0 0 8px rgba(255, 200, 90, .9)); }
+  .founders-lead { margin: 2px 0 12px; }
+  .founder-card { padding: 14px; }
+  .founder-open { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 0; background: none; border: 0; box-shadow: none; color: inherit; text-align: left; }
+  .founder-open b { font-family: Cinzel, Georgia, serif; color: var(--gold-hi, #fff2c2); font-size: 1.02rem; }
+  .founder-more { color: var(--gold, #f4cf6e); font-size: .85rem; font-weight: 600; }
+  .founder-read p { margin: 0 0 10px; line-height: 1.6; }
+  .story-h { margin: 16px 0 6px; font-size: .95rem; color: var(--gold, #f4cf6e); }
 </style>`);
