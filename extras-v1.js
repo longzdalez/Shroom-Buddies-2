@@ -26,7 +26,7 @@ const EXTRA_MEASURES = {
   optimism:     { label: 'Optimism',           icon: '🌅', colour: '#ffd59e', slots: ['am', 'eve'] },
   presence:     { label: 'Presence',           icon: '🧘', colour: '#a8d8ff', slots: ['pm', 'eve'] },
 };
-const FOCUS_SLOTS = ['am', 'pm'];   // Focus: no evening
+const DAY_ONLY = { focus: ['am', 'pm'], energy: ['am', 'pm'] };   // Focus and Energy: no evening
 // Your own things to track: [{k, label, icon, slots}]
 const MY_COLOURS = ['#f6a6ff', '#9ad0ff', '#ffd27f', '#a6f0c6', '#ffb3a7', '#c8b6ff', '#ffe9a3', '#8ee6e6'];
 S.myMeasures = store.get('myMeasures', []);
@@ -40,8 +40,12 @@ KEYS.push('tracked', 'stars', 'myMeasures');
 if (S.prefs.graphShow) Object.assign(ui.graph.show, S.prefs.graphShow);
 
 const isExtra = m => !!EXTRA_MEASURES[m];
-const slotsOf = m => m === 'focus' ? FOCUS_SLOTS : isExtra(m) ? EXTRA_MEASURES[m].slots : PERIODS.map(p => p[0]);
+// Mood and Energy are always on Home; Focus only once it's added from "Track something new"
+const focusOn = () => S.tracked.includes('focus');
+const shownMeasures = () => Object.keys(MEASURES).filter(m => m !== 'focus' || focusOn());
+const slotsOf = m => DAY_ONLY[m] ? DAY_ONLY[m] : isExtra(m) ? EXTRA_MEASURES[m].slots : PERIODS.map(p => p[0]);
 const defOf = m => EXTRA_MEASURES[m] || MEASURES[m];
+dayAvg = function (k, m) { const v = slotsOf(m).map(p => checkin(k, p)[m]).filter(Boolean); return v.length ? v.reduce((a, b) => a + b) / v.length : 0; };
 const periodInfo = (m, p) => { const base = PERIODS.find(x => x[0] === p); const n = isExtra(m) && EXTRA_MEASURES[m].names && EXTRA_MEASURES[m].names[p]; return n ? [p, n[0], n[1]] : base; };
 // the time of day to show now: the current one if it's tracked, otherwise the latest earlier one
 function slotNow(m) {
@@ -61,7 +65,7 @@ function extraTile(m) {
     <span class="pips">${slotsOf(m).map(p => `<i class="${checkin(k, p)[m] ? 'on' : ''} ${p === now ? 'now' : ''}"></i>`).join('')}</span></button>`;
 }
 const measureTileBeforeExtras = measureTile;
-measureTile = function (m) { return m === 'focus' || isExtra(m) ? extraTile(m) : measureTileBeforeExtras(m); };
+measureTile = function (m) { if (m === 'focus' && !focusOn()) return ''; return DAY_ONLY[m] || isExtra(m) ? extraTile(m) : measureTileBeforeExtras(m); };
 
 const homeViewBeforeExtras = views.home;
 views.home = () => {
@@ -80,7 +84,7 @@ function starButton(k) {
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>
     <span><b>${on ? 'A Star Day!' : 'Star Day'}</b><small>${on ? 'Tap again to undo' : 'For an exceptional day'}</small></span></button>`;
 }
-const otherMeasureButtons = (m, k) => [...Object.keys(MEASURES), ...S.tracked.filter(isExtra)].filter(x => x !== m)
+const otherMeasureButtons = (m, k) => [...shownMeasures(), ...S.tracked.filter(isExtra)].filter(x => x !== m)
   .map(x => `<button class="ghost" data-do="openSheet" data-sheet="measure" data-m="${x}" data-day="${k}">${defOf(x).icon} ${defOf(x).label}</button>`).join('');
 
 function measureBody(m, k) {
@@ -96,8 +100,9 @@ function measureBody(m, k) {
 }
 const measureSheetBeforeExtras = sheets.measure;
 sheets.measure = s => {
-  if (s.m === 'focus' || isExtra(s.m)) { const M = defOf(s.m); return { title: `${M.icon} ${M.label}`, body: measureBody(s.m, s.day) }; }
-  const out = measureSheetBeforeExtras(s);   // mood and energy: add the star and the extra measures
+  if (DAY_ONLY[s.m] || isExtra(s.m)) { const M = defOf(s.m); return { title: `${M.icon} ${M.label}`, body: measureBody(s.m, s.day) }; }
+  const out = measureSheetBeforeExtras(s);   // mood: add the star and the extra measures
+  if (!focusOn()) out.body = out.body.replace(/<button class="ghost" data-do="openSheet" data-sheet="measure" data-m="focus"[^>]*>[\s\S]*?<\/button>/, '');
   out.body = starButton(s.day) + out.body.replace('<div class="row mt">', `<div class="row mt measure-others">${S.tracked.filter(isExtra).map(x => `<button class="ghost" data-do="openSheet" data-sheet="measure" data-m="${x}" data-day="${s.day}">${defOf(x).icon} ${defOf(x).label}</button>`).join('')}`);
   return out;
 };
@@ -105,7 +110,7 @@ sheets.measure = s => {
 /* ----- Choose what to track ----- */
 function trackPickerHTML() {
   return `<p class="muted">Choose what you'd like to check in on. Each one appears on Home, and you can add it to the graph on the 📈 Graph page.</p>
-    <div class="pick-list">${Object.entries(EXTRA_MEASURES).map(([k, M]) => { const on = S.tracked.includes(k);
+    <div class="pick-list">${[['focus', { ...MEASURES.focus, slots: DAY_ONLY.focus }], ...Object.entries(EXTRA_MEASURES)].map(([k, M]) => { const on = S.tracked.includes(k);
       return `<button class="pick ${on ? 'on' : ''}" data-do="trackToggle" data-k="${k}"><span>${M.icon} ${M.label}</span>
         <small>${M.slots.map(p => periodInfo(k, p)[2]).join(', ')}</small><b>${on ? '✓' : '＋'}</b></button>${M.mine ? `<button class="ghost small my-del" data-do="myMeasureDel" data-k="${k}" aria-label="Delete ${esc(M.label)}">🗑️</button>` : ''}`; }).join('')}</div>
     <p class="muted small-text">Tap again to stop tracking. Anything you've already entered is kept.</p>
@@ -119,7 +124,7 @@ function trackPickerHTML() {
 
 /* ================= Graph: one Lines button ================= */
 const GRAPH_GEO = { W: 360, H: 230, left: 20, right: 6, top: 12, bottom: 40 };
-const baseLines = () => [...Object.keys(SERIES).map(m => [m, SERIES[m].icon, SERIES[m].label]), ['practices', '🧘', 'Practices'], ['shrooms', '🍄', 'Mushroom days']];
+const baseLines = () => [...Object.keys(SERIES).filter(m => m !== 'focus' || focusOn()).map(m => [m, SERIES[m].icon, SERIES[m].label]), ['practices', '🧘', 'Practices'], ['shrooms', '🍄', 'Mushroom days']];
 const extraLines = () => S.tracked.filter(isExtra).map(m => [m, EXTRA_MEASURES[m].icon, EXTRA_MEASURES[m].label]);
 function linesButton() {
   const on = [...baseLines(), ...extraLines()].filter(([k]) => ui.graph.show[k]);
@@ -170,8 +175,9 @@ graphBody = function () {
   // the chosen day: star, and the extra things tracked
   if (G.day) {
     if (S.stars[G.day]) html = html.replace(`<b>${niceDate(G.day)}</b>`, `<b>⭐ ${niceDate(G.day)}</b>`);
-    // Focus: drop the evening slot from its row
-    html = html.replace(/(<div class="mini-line"><span>🎯 Focus<\/span>(?:<span>[\s\S]*?<\/span>){2})<span>[^<]*(?:<small>[^<]*<\/small>)?<\/span>/, '$1');
+    if (!focusOn()) html = html.replace(/<div class="mini-line"><span>🎯 Focus<\/span>[\s\S]*?<\/div>/, '');
+    // Focus and Energy: drop the evening slot from their rows
+    for (const m of Object.keys(DAY_ONLY)) html = html.replace(new RegExp(`(<div class="mini-line"><span>${MEASURES[m].icon} ${MEASURES[m].label}<\\/span>(?:<span>[\\s\\S]*?<\\/span>){2})<span>[^<]*(?:<small>[^<]*<\\/small>)?<\\/span>`), '$1');
     const rows = S.tracked.filter(isExtra).map(m => `<div class="mini-line"><span>${EXTRA_MEASURES[m].icon} ${EXTRA_MEASURES[m].label}</span>${slotsOf(m).map(p => `<span>${periodInfo(m, p)[1]} ${showValue(m, checkin(G.day, p)[m])}</span>`).join('')}</div>`).join('');
     if (rows) html = html.replace('<div class="muted small-text mt">🍄', rows + '<div class="muted small-text mt">🍄');
   }
@@ -252,6 +258,7 @@ Object.assign(actions, {
   trackToggle: (d, el) => {
     const k = d.k, on = S.tracked.includes(k);
     S.tracked = on ? S.tracked.filter(x => x !== k) : [...S.tracked, k]; save('tracked');
+    if (on && ui.graph.show[k]) { ui.graph.show[k] = false; S.prefs.graphShow = { ...ui.graph.show }; save('prefs'); }
     if (!on) sparkleFrom(el, 10, 40);
     refreshPopup(trackPickerHTML()); drawAll(ui.sheet ? 'sheet' : ui.page);
     return true;
