@@ -1,4 +1,12 @@
 {
   "website": "",
-  "adminHash": "43ca874968fe63320d1b05a2d86ebe00d15e214af336e2d650911243fad6c37e"
+  "adminHash": "43ca874968fe63320d1b05a2d86ebe00d15e214af336e2d650911243fad6c37e",
+  "firebase": {
+    "apiKey": "AIzaSyDjU2DBZxhRfvBx53Ao_nNiWTXZWVU0GHQ",
+    "authDomain": "shroom-buddies.firebaseapp.com",
+    "projectId": "shroom-buddies",
+    "storageBucket": "shroom-buddies.firebasestorage.app",
+    "messagingSenderId": "29232761255",
+    "appId": "1:29232761255:web:8549b85d4b64cd1979ce82"
+  }
 }
