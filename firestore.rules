@@ -184,6 +184,41 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // contact/{id} → {uid, name, anon, created, lastAt, lastBy, unreadAdmin, unreadUser, preview}
+    // ✉️ private messages to the team: only the sender and admins can read them. Anonymous ones have no name.
+    match /contact/{cid} {
+      function convOk(d) {
+        return d.keys().hasOnly(['uid', 'name', 'anon', 'created', 'lastAt', 'lastBy', 'unreadAdmin', 'unreadUser', 'preview'])
+          && opt(d.preview, 120) && d.anon is bool && d.unreadAdmin is bool && d.unreadUser is bool;
+      }
+      allow create: if signedIn() && convOk(request.resource.data)
+        && request.resource.data.uid == uid()
+        && (request.resource.data.anon == true ? request.resource.data.name == '' : request.resource.data.name == me().name)
+        && request.resource.data.created == request.time && request.resource.data.lastAt == request.time
+        && request.resource.data.lastBy == 'user' && request.resource.data.unreadAdmin == true && request.resource.data.unreadUser == false;
+      allow read: if signedIn() && (resource.data.uid == uid() || isAdmin());
+      allow update: if convOk(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastAt', 'lastBy', 'unreadAdmin', 'unreadUser', 'preview'])
+        && ((signedIn() && resource.data.uid == uid()
+              && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadUser']) && request.resource.data.unreadUser == false
+                || (request.resource.data.lastBy == 'user' && request.resource.data.lastAt == request.time && request.resource.data.unreadAdmin == true)))
+          || (isAdmin()
+              && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadAdmin']) && request.resource.data.unreadAdmin == false
+                || (request.resource.data.lastBy == 'admin' && request.resource.data.lastAt == request.time && request.resource.data.unreadUser == true))));
+      allow delete: if isAdmin();
+
+      // contact/{id}/msgs/{id} → {from, body, by, created}
+      match /msgs/{mid} {
+        allow create: if request.resource.data.keys().hasOnly(['from', 'body', 'by', 'created'])
+          && text(request.resource.data.body, 2000) && request.resource.data.created == request.time
+          && ((request.resource.data.from == 'user' && request.resource.data.by == ''
+                && signedIn() && getAfter(/databases/$(db)/documents/contact/$(cid)).data.uid == uid())
+            || (request.resource.data.from == 'admin' && isAdmin() && opt(request.resource.data.by, 30)));
+        allow read: if signedIn() && (isAdmin() || get(/databases/$(db)/documents/contact/$(cid)).data.uid == uid());
+        allow delete: if isAdmin();
+      }
+    }
+
     // shared/{id}: approved suggestions, shown to everyone. Only admins can add or remove them.
     match /shared/{itemId} {
       allow read: if true;

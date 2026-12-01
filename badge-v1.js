@@ -4,11 +4,14 @@
 'use strict';
 
 F.newPosts = 0;
-const showForumCount = setForumCount;
-setForumCount = () => showForumCount(F.newPosts);   // older checks (replies to your posts) now just show this number
+const countOn = () => S.prefs.forumCount !== false;   // can be switched off in Settings
+const showForumCountRaw = setForumCount;
+const showForumCount = n => showForumCountRaw(countOn() ? n : 0);
+const forumTotal = () => (F.newPosts || 0) + (F.contactUnread || 0);   // new posts + unread private messages
+setForumCount = () => showForumCount(forumTotal());   // older checks (replies to your posts) now just show this number
 
 // the badge can show up to 99
-const forumDot = () => { const dot = document.querySelector('#forumBtn .chat-dot'); if (dot && F.newPosts > 9) dot.textContent = F.newPosts > 99 ? '99+' : F.newPosts; };
+const forumDot = () => { const dot = document.querySelector('#forumBtn .chat-dot'); if (dot && countOn() && forumTotal() > 9) dot.textContent = forumTotal() > 99 ? '99+' : forumTotal(); };
 const lastOpened = () => { if (!S.forum.opened) { S.forum.opened = Date.now(); saveForum(); } return S.forum.opened; };
 const mine = p => (p.uid && p.uid === F.uid) || (p.name && p.name === S.forum.name);
 
@@ -28,13 +31,13 @@ async function countNewPosts() {
         r.forEach(x => { const p = x.data(); if (!p.hidden && !mine(p)) n++; });   // new replies
       }
     }
-    F.newPosts = n; showForumCount(n); forumDot();
+    F.newPosts = n; setForumCount(); forumDot();
   } catch {}
 }
 
 function clearForumCount() {
   S.forum.opened = Date.now(); saveForum();
-  F.newPosts = 0; showForumCount(0);
+  F.newPosts = 0; setForumCount(); forumDot();
 }
 
 // opening the Message Centre clears the number; closing it again starts the count afresh
@@ -48,6 +51,30 @@ closeSheet = function (fromBack) { const wasForum = ui.sheet && ui.sheet.type ==
   const fresh = b.cloneNode(true); b.replaceWith(fresh);
   fresh.addEventListener('click', e => { buzz(8); sparkleFrom(e.currentTarget, 8, 36); openForum(e.currentTarget); });
 })();
+
+/* ----- Settings: switch the number on or off ----- */
+const settingsBodyBeforeCount = settingsBody;
+settingsBody = function () {
+  const h = settingsBodyBeforeCount(); if (!forumConfig()) return h;
+  const on = countOn();
+  const card = `<div class="card"><h2>🔢 Message Centre number</h2><p class="muted">Show a number on 💬 (and on the app icon) when there are new posts.</p>
+    <button class="switch-row ${on ? 'on' : ''}" data-do="forumCountToggle" aria-pressed="${on}"><span>${on ? 'On: numbers show' : 'Off: no numbers'}</span><i class="sw"><b></b></i></button></div>`;
+  const at = h.indexOf('<div class="card"><h2>💾 Backup</h2>');
+  return at >= 0 ? h.slice(0, at) + card + h.slice(at) : h + card;
+};
+actions.forumCountToggle = () => {
+  S.prefs.forumCount = !countOn(); save('prefs');
+  setForumCount(); forumDot();
+  toast(countOn() ? '🔢 Numbers on' : 'Numbers off. 💬 stays quiet.');
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+  .switch-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 16px; text-align: left; background: rgba(8, 18, 40, .35); border: 1px solid var(--line-soft, rgba(244,207,110,.3)); box-shadow: none; color: inherit; }
+  .switch-row span { flex: 1; }
+  .switch-row .sw { position: relative; width: 50px; height: 28px; border-radius: 99px; background: rgba(255,255,255,.15); transition: .25s; flex: none; }
+  .switch-row .sw b { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .25s; }
+  .switch-row.on .sw { background: var(--orange, #ff8a3d); box-shadow: 0 0 10px rgba(255, 138, 61, .6); }
+  .switch-row.on .sw b { left: 25px; }
+</style>`);
 
 (async () => {
   if (!(await forumConfigLoaded())) return;
