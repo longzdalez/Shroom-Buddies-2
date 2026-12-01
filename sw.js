@@ -1,6 +1,6 @@
 // Shroom Buddies service worker: makes the app work offline.
 // Change the number in CACHE every time any file changes, so phones pick up the new version.
-const CACHE = 'sb-v48';
+const CACHE = 'sb-v49';
 const FILES = [
   './', 'index.html', 'style-v3.css', 'style-v5-extra.css', 'app-v6.js', 'forum-v1.js', 'about-v1.js', 'folders-v1.js', 'stories-v1.js', 'extras-v1.js', 'reminders-v1.js', 'day-v1.js', 'badge-v1.js', 'shared-v1.js', 'colours-v1.js', 'contact-v1.js', 'founders.json', 'manifest.json', 'site.json', 'quotes.json', 'reels.json', 'links.json', 'guides/guides.json',
   'img/logo.svg', 'img/icon-v2-192.png', 'img/icon-v2-512.png', 'img/icon-white-maskable.png', 'img/apple-touch-icon.png',

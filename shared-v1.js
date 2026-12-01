@@ -231,7 +231,6 @@ Object.assign(actions, {
 })();
 
 document.head.insertAdjacentHTML('beforeend', `<style>
-  #settingsBtn { position: relative; }
   #settingsBtn .admin-dot { position: absolute; top: -3px; right: -4px; min-width: 18px; padding: 2px 5px; border-radius: 99px; font: 700 10px/14px system-ui, sans-serif; font-style: normal; color: #fff; text-align: center;
     background: var(--orange, #ff8a3d); box-shadow: 0 0 8px var(--orange, #ff8a3d), 0 0 0 2px rgba(10, 22, 48, .9); opacity: 0; transform: scale(0); transition: .3s; }
   #settingsBtn.has-pending .admin-dot { opacity: 1; transform: scale(1); }
