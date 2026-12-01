@@ -10,6 +10,7 @@ service cloud.firestore {
     function me() { return get(/databases/$(db)/documents/users/$(uid())).data; }
     function member() { return signedIn() && exists(/databases/$(db)/documents/users/$(uid())) && me().get('blocked', false) != true; }
     function text(s, max) { return s is string && s.size() > 0 && s.size() <= max; }
+    function opt(s, max) { return s is string && s.size() <= max; }
     // no buying, selling, sourcing or contact details
     function clean(s) {
       return !s.lower().matches('(?s).*(\\bsell|selling|seller|for sale|vendor|\\bplug\\b|dm me|pm me|telegram|wickr|whatsapp me|snapchat|cash app|paypal me|venmo|bitcoin|crypto|price per).*');
@@ -142,9 +143,54 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
-    // admins/{uid}: added by the owner in the Firebase console. Each person can only check themselves.
+    // admins/{uid} → {name, by, added}: the first admin (owner) is added in the Firebase console.
+    // Admins can add others (by username) and remove them, but never an admin added in the console.
+    // Anyone with an unused, unexpired invite link can make themselves an admin once.
     match /admins/{adminId} {
-      allow read: if signedIn() && adminId == uid();
+      allow read: if signedIn() && (adminId == uid() || isAdmin());
+      allow create: if (isAdmin()
+          && request.resource.data.keys().hasOnly(['name', 'by', 'added'])
+          && request.resource.data.by == uid() && opt(request.resource.data.name, 30)
+          && request.resource.data.added == request.time)
+        || (signedIn() && adminId == uid()
+          && request.resource.data.keys().hasOnly(['name', 'by', 'invite', 'added'])
+          && request.resource.data.by == 'invite' && opt(request.resource.data.name, 30)
+          && request.resource.data.added == request.time
+          && request.resource.data.invite is string
+          && exists(/databases/$(db)/documents/invites/$(request.resource.data.invite))
+          && get(/databases/$(db)/documents/invites/$(request.resource.data.invite)).data.expires > request.time);
+      allow delete: if isAdmin() && 'by' in resource.data;
+    }
+
+    // invites/{code} → {by, expires}: one-time admin links (7 days)
+    match /invites/{code} {
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['by', 'expires'])
+        && request.resource.data.by == uid() && request.resource.data.expires is timestamp
+        && request.resource.data.expires < request.time + duration.value(8, 'd');
+      allow read, delete: if isAdmin();
+    }
+
+    // submissions/{id}: reels, books, films… suggested for everyone, waiting for an admin to check
+    match /submissions/{subId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'cat', 'url', 'title', 'material', 'author', 'notes', 'uid', 'name', 'created'])
+        && request.resource.data.kind in ['reel', 'link']
+        && opt(request.resource.data.cat, 40)
+        && request.resource.data.uid == uid() && request.resource.data.created == request.time
+        && opt(request.resource.data.url, 500) && opt(request.resource.data.title, 120)
+        && opt(request.resource.data.material, 200) && opt(request.resource.data.author, 200)
+        && opt(request.resource.data.notes, 1000) && opt(request.resource.data.name, 30)
+        && (request.resource.data.kind == 'link' ? request.resource.data.material.size() > 0 : request.resource.data.url.size() > 0);
+      allow read, delete: if isAdmin();
+    }
+
+    // shared/{id}: approved suggestions, shown to everyone. Only admins can add or remove them.
+    match /shared/{itemId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind', 'cat', 'url', 'title', 'material', 'author', 'notes', 'from', 'approved', 'by'])
+        && request.resource.data.by == uid() && request.resource.data.approved == request.time;
+      allow delete: if isAdmin();
     }
   }
 }
