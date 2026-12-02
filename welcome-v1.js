@@ -7,14 +7,14 @@
 const WELCOME_VERSION = 1;
 const WELCOME_TITLE = '👋 Welcome to Shroom Buddies';
 const WELCOME_TEXT = `
-<p>Hey, and welcome to Shroom Buddies. 💛</p>
-<p>I'm really glad you're here. I built this app because mushrooms helped me find my way back from the darkest time in my life, and I wanted to make something that helps other people do it safely, without ever feeling like they're on their own with it.</p>
+<p>Welcome to Shroom Buddies. 💛</p>
+<p>We are really glad you've decided to take this journey with us. We created this app because of the experiences that we have had using psilocybin magic mushrooms and the beneficial effects that we have had. And it's not just us. There is an ever-growing community of people who are turning away from mainstream medicines to something more natural, more healing, more real. We wanted to make something that helps other people do it safely, without ever feeling like they're on their own.</p>
 <p>Everything in here is free. There's nothing to buy and nothing to sell. It's just guidance, a few handy tools and a community of people who get it.</p>
-<p>There's one small thing I'd love you to do: <b>please register as a member.</b> It only takes a username, and you can be <b>completely private</b>, so nobody will ever know who you are. You never have to post, and you never have to look at the forum if you don't want to. It just shows there's a real community out there, and that you're part of it.</p>
+<p>There's one small thing we would ask you to do: <b>please register as a member.</b> It only takes a username, and you can be <b>completely private</b>, so nobody will ever know who you are. You never have to post, and you never have to look at the forum if you don't want to. It just shows there's a real community out there, and that you're part of it.</p>
 <p>Your tracker, journal and everything else stays on your phone, just for you.</p>
 <p>Take it slow, be kind to yourself, and look after each other.</p>
-<p><i>Heal yourself, then help each other.</i> 🍄</p>
-<p class="welcome-sign">Pete, founder of Shroom Buddies</p>`;
+<p><i>Heal yourself, then help heal others.</i> 🍄</p>
+<p class="welcome-sign">Pete, co-founder of Shroom Buddies</p>`;
 
 function welcomeHTML() {
   const joined = !!(S.forum && S.forum.name);
