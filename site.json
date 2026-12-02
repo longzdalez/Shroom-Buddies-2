@@ -8,5 +8,6 @@
     "storageBucket": "shroom-buddies.firebasestorage.app",
     "messagingSenderId": "29232761255",
     "appId": "1:29232761255:web:8549b85d4b64cd1979ce82"
-  }
+  },
+  "welcome": 1
 }
