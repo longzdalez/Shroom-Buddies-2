@@ -8,7 +8,7 @@ const WELCOME_VERSION = 1;
 const WELCOME_TITLE = '👋 Welcome to Shroom Buddies';
 const WELCOME_TEXT = `
 <p>Welcome to Shroom Buddies. 💛</p>
-<p>We are really glad you've decided to take this journey with us. We created this app because of the experiences that we have had using psilocybin magic mushrooms and the beneficial effects that we have had. And it's not just us. There is an ever-growing community of people who are turning away from mainstream medicines to something more natural, more healing, more real. We wanted to make something that helps other people do it safely, without ever feeling like they're on their own.</p>
+<p>We are really glad you've decided to take this journey with us. We created this app because of the experiences that we have had using psilocybin magic mushrooms and the beneficial effects that we have had. And it's not just us. There is an ever-growing community of people who are looking beyond mainstream medicine to something more natural, more healing, more real. We wanted to make something that helps other people do it safely, without ever feeling like they're on their own.</p>
 <p>Everything in here is free. There's nothing to buy and nothing to sell. It's just guidance, a few handy tools and a community of people who get it.</p>
 <p>There's one small thing we would ask you to do: <b>please register as a member.</b> It only takes a username, and you can be <b>completely private</b>, so nobody will ever know who you are. You never have to post, and you never have to look at the forum if you don't want to. It just shows there's a real community out there, and that you're part of it.</p>
 <p>Your tracker, journal and everything else stays on your phone, just for you.</p>
