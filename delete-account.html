@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your account · Shroom Buddies</title>
+<link rel="icon" type="image/png" href="img/icon-v2-192.png">
+<style>
+  body { margin: 0; background: #081226; color: #e8ecf4; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header img { width: 44px; height: 44px; border-radius: 10px; }
+  h1 { font-family: Georgia, serif; color: #f4cf6e; font-size: 1.7rem; margin: 0; }
+  h2 { color: #f4cf6e; font-size: 1.15rem; margin: 28px 0 6px; }
+  a { color: #8ec5ff; }
+  .muted { color: #9aa6bd; font-size: .9rem; }
+  .card { background: #0f1d38; border: 1px solid #22345a; border-radius: 14px; padding: 14px 18px; margin: 16px 0; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body><main>
+<header><img src="img/icon-v2-192.png" alt=""><h1>Delete your account</h1></header>
+<p>This page explains how to delete your <b>Shroom Buddies</b> account (made by the Shroom Buddies team) and the information linked to it.</p>
+
+<h2>In the app (quickest)</h2>
+<ol>
+  <li>Open Shroom Buddies and tap the 💬 <b>Message Centre</b> button at the top.</li>
+  <li>Tap <b>👤 You</b>.</li>
+  <li>Tap <b>🗑️ Delete my account</b> and confirm.</li>
+</ol>
+
+<h2>Without the app</h2>
+<p>If you no longer have the app, or it's on a phone you can't use, ask us to delete your account. Please tell us your <b>username</b>, so we can find it.</p>
+<div class="card"><span class="email">Email us using the address on the app's Google Play page</span>, or use <b>Contact Shroom Buddies</b> in the app from any phone. We'll delete your account within 30 days and let you know when it's done.</div>
+
+<h2>What is deleted</h2>
+<ul>
+  <li>Your username, profile and membership</li>
+  <li>Your posts and replies</li>
+  <li>Your anonymous sign-in ID</li>
+  <li>Private messages to Shroom Buddies, on request</li>
+</ul>
+
+<h2>What is kept</h2>
+<ul>
+  <li>Reports about posts that broke the community rules may be kept for up to 12 months to keep the community safe.</li>
+  <li>Your tracker, journal, check-ins and lists were never sent to us. They stay on your phone until you clear the app's data or uninstall it.</li>
+</ul>
+<p class="muted" style="margin-top:40px"><a href="./">Open Shroom Buddies</a> · <a href="privacy.html">Privacy policy</a> · <a href="delete-account.html">Delete your account</a></p>
+</main>
+<script>
+  // show the contact email from site.json, if one is set
+  fetch('site.json', { cache: 'no-store' }).then(r => r.json()).then(s => {
+    if (!s.email) return;
+    document.querySelectorAll('.email').forEach(el => { el.innerHTML = 'email <a href="mailto:' + s.email + '">' + s.email + '</a>'; });
+  }).catch(() => {});
+</script>
+</body>
+</html>

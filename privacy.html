@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Shroom Buddies</title>
+<link rel="icon" type="image/png" href="img/icon-v2-192.png">
+<style>
+  body { margin: 0; background: #081226; color: #e8ecf4; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header img { width: 44px; height: 44px; border-radius: 10px; }
+  h1 { font-family: Georgia, serif; color: #f4cf6e; font-size: 1.7rem; margin: 0; }
+  h2 { color: #f4cf6e; font-size: 1.15rem; margin: 28px 0 6px; }
+  a { color: #8ec5ff; }
+  .muted { color: #9aa6bd; font-size: .9rem; }
+  .card { background: #0f1d38; border: 1px solid #22345a; border-radius: 14px; padding: 14px 18px; margin: 16px 0; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body><main>
+<header><img src="img/icon-v2-192.png" alt=""><h1>Privacy policy</h1></header>
+<p class="muted">Last updated 3 December 2026</p>
+
+<p>Shroom Buddies is a free app for harm reduction, reflection and community, made by the Shroom Buddies team in the United Kingdom. It has no adverts, sells nothing and does not track you. This policy explains what happens to your information.</p>
+
+<h2>1. What stays only on your phone</h2>
+<p>Everything you enter in the app's tools (check-ins, mood and energy, the tracker, journal, intentions, practices, food and supplements, reminders and lists) is stored <b>only on your phone</b>, in the app's own storage. It is never sent to us or anyone else. Backups are files you save and control. Uninstalling the app or clearing its data removes it.</p>
+
+<h2>2. The Message Centre (optional)</h2>
+<p>If you use the community or contact us, the app signs you in with an <b>anonymous ID</b>. We never ask for your name, email address or phone number. We store:</p>
+<ul>
+  <li>your anonymous ID and the <b>username</b> you choose;</li>
+  <li>whether you chose to be listed as a member;</li>
+  <li><b>posts and replies</b> you write, which other members can read (posts you mark as anonymous don't show your username);</li>
+  <li><b>private messages</b> you send to Shroom Buddies through <i>Contact Shroom Buddies</i>, which only the Shroom Buddies team can read;</li>
+  <li><b>reports</b> you make about posts, and suggestions you send (for example reels or books), so the team can review them.</li>
+</ul>
+<p>This information is stored on <b>Google Firebase</b> (Google LLC), which provides the sign-in and database for us. It is sent over an encrypted connection. We use it only to run the community and to answer your messages. We do not sell it, share it with advertisers, or use it to profile you.</p>
+
+<h2>3. Content from other services</h2>
+<p>Guides and shared lists load from GitHub, where the app is hosted. Reels you choose to watch are shown by Instagram, Facebook, TikTok or YouTube, which may use their own cookies. Links open other websites, which have their own privacy policies.</p>
+
+<h2>4. How long we keep it</h2>
+<p>Community information is kept until you delete it or delete your account. Moderators may remove posts that break the community rules. Private messages to Shroom Buddies are kept so we can follow up, and deleted on request.</p>
+
+<h2>5. Deleting your account and data</h2>
+<p>In the app, open the 💬 Message Centre → 👤 You → <b>Delete my account</b>. This removes your username, your membership, the posts and replies you made from that phone, and your anonymous ID. See <a href="delete-account.html">Delete your account</a> for other ways, including if you no longer have the app.</p>
+
+<h2>6. Your rights</h2>
+<p>Under UK data protection law you can ask to see, correct or delete information we hold about you, or object to how we use it. Contact us as below. You can also complain to the Information Commissioner's Office (<a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>).</p>
+
+<h2>7. Adults only</h2>
+<p>Shroom Buddies is for people aged <b>18 and over</b>. We do not knowingly collect information from anyone under 18. If you believe a child has used the community, please tell us and we will remove their information.</p>
+
+<h2>8. Changes</h2>
+<p>If we change this policy, we will update this page and the date at the top.</p>
+
+<h2>9. Contact us</h2>
+<div class="card">Use <b>Contact Shroom Buddies</b> in the app's 💬 Message Centre (you can stay anonymous), or <span class="email">email us using the address on the app's Google Play page</span>.</div>
+<p class="muted" style="margin-top:40px"><a href="./">Open Shroom Buddies</a> · <a href="privacy.html">Privacy policy</a> · <a href="delete-account.html">Delete your account</a></p>
+</main>
+<script>
+  // show the contact email from site.json, if one is set
+  fetch('site.json', { cache: 'no-store' }).then(r => r.json()).then(s => {
+    if (!s.email) return;
+    document.querySelectorAll('.email').forEach(el => { el.innerHTML = 'email <a href="mailto:' + s.email + '">' + s.email + '</a>'; });
+  }).catch(() => {});
+</script>
+</body>
+</html>
