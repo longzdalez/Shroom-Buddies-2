@@ -2,6 +2,7 @@
    - A one-time "18 or over" check when the app is first opened (Shroom Buddies is for adults only).
    - "Delete my account" in Message Centre → You: removes the username, membership, the posts and
      replies made from this phone, and the anonymous sign-in itself.
+   - A note on the Tracker saying it is for people who already use mushrooms (harm reduction).
    - Links to the full privacy policy and the account deletion page in Settings → About & legal → Privacy.
    Loaded last. */
 'use strict';
@@ -98,6 +99,16 @@ actions.forumLeave = async () => {
   return true;
 };
 
+/* ================= Why the tracker is here ================= */
+
+const TRACKER_NOTE = `<p><b>This tracker is for people who already use mushrooms.</b></p>
+  <p>It helps you keep an honest record of when and how much you take, so you can space out your doses, avoid taking too much, and notice how they affect you, to help avoid negative effects.</p>
+  <p>We don't encourage anyone to start. Information in Shroom Buddies is for harm reduction and education, not medical advice. Please know the law where you live.</p>`;
+const trackerViewBeforePlay = views.tracker;
+views.tracker = () => trackerViewBeforePlay().replace('<div class="card grow tracker-card">',
+  `<div class="card grow tracker-card"><button class="tr-note" data-do="trackerNote">🛡️ For people who already use mushrooms, to track safely <span>ⓘ</span></button>`);
+actions.trackerNote = () => { openPopup('🛡️ About the tracker', TRACKER_NOTE); return true; };
+
 /* ================= Privacy links in Settings ================= */
 
 (function addPrivacyLinks() {
@@ -112,4 +123,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .agegate #popupClose { display: none; }
   .danger-text { color: #ff8a8a; }
   #popup a { color: var(--gold-hi, #f4cf6e); }
+  .tr-note { display: block; width: 100%; margin: 0 0 10px; padding: 7px 12px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: inherit; font: inherit; font-size: .8rem; text-align: left; box-shadow: none; }
+  .tr-note span { float: right; opacity: .7; }
 </style>`);
