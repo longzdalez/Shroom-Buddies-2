@@ -1,1 +1,313 @@
-{}
+{
+  "_rev": 1,
+  "books": [
+    {
+      "material": "How to Change Your Mind",
+      "author": "Michael Pollan (2018)",
+      "url": "https://en.wikipedia.org/wiki/How_to_Change_Your_Mind",
+      "notes": "Beginner. The best place to start. A sceptical journalist explores the history and new science of psychedelics, including psilocybin, and tries them himself."
+    },
+    {
+      "material": "Have a Good Trip: Exploring the Magic Mushroom Experience",
+      "author": "Eugenia Bone",
+      "url": "",
+      "notes": "Beginner. A friendly, practical introduction to magic mushrooms by a science writer: history, science, safety and real experiences."
+    },
+    {
+      "material": "Modern Psychedelics: The Handbook for Mindful Exploration",
+      "author": "Joe Dolce (2025)",
+      "url": "",
+      "notes": "Beginner. A handbook rather than a memoir, with lots on safety and on who should not take psychedelics."
+    },
+    {
+      "material": "Entangled Life",
+      "author": "Merlin Sheldrake (2020)",
+      "url": "https://en.wikipedia.org/wiki/Entangled_Life",
+      "notes": "Beginner. A beautiful, easy read about the hidden world of fungi, including magic mushrooms."
+    },
+    {
+      "material": "The Psychedelic Explorer's Guide",
+      "author": "James Fadiman (2011)",
+      "url": "",
+      "notes": "Beginner to intermediate. A classic on safe, sacred and therapeutic use, and one of the first books to describe microdosing."
+    },
+    {
+      "material": "The Immortality Key",
+      "author": "Brian C. Muraresku (2020)",
+      "url": "https://en.wikipedia.org/wiki/The_Immortality_Key",
+      "notes": "Intermediate. A detective story about psychedelic rituals in ancient Greece and early Christianity."
+    },
+    {
+      "material": "Food of the Gods",
+      "author": "Terence McKenna (1992)",
+      "url": "",
+      "notes": "Intermediate. McKenna's bold, colourful history of plants and mushrooms in human culture, with some speculative ideas."
+    },
+    {
+      "material": "Psilocybin Mushrooms of the World",
+      "author": "Paul Stamets (1996)",
+      "url": "",
+      "notes": "Intermediate. A guide to psilocybin mushroom species by the world's best-known mycologist. Never pick wild mushrooms on a book alone."
+    },
+    {
+      "material": "Sacred Knowledge: Psychedelics and Religious Experiences",
+      "author": "William A. Richards (2015)",
+      "url": "",
+      "notes": "Advanced. A Johns Hopkins researcher on mystical experiences and what they can mean for healing."
+    },
+    {
+      "material": "Mushrooms, Russia and History",
+      "author": "Valentina P. Wasson & R. Gordon Wasson (1957)",
+      "url": "",
+      "notes": "Advanced and historical. The rare two-volume study that started the Western world's interest in magic mushrooms."
+    }
+  ],
+  "films": [
+    {
+      "material": "Fantastic Fungi",
+      "author": "Louie Schwartzberg (2019)",
+      "url": "https://en.wikipedia.org/wiki/Fantastic_Fungi",
+      "notes": "Beginner. A stunning, gentle film about the world of fungi, with a section on psilocybin research."
+    },
+    {
+      "material": "How to Change Your Mind",
+      "author": "Netflix series, 4 episodes (2022)",
+      "url": "https://en.wikipedia.org/wiki/How_to_Change_Your_Mind_(miniseries)",
+      "notes": "Beginner. Michael Pollan's series. Episode 2 is all about psilocybin, from curanderos to clinical trials."
+    },
+    {
+      "material": "Have a Good Trip: Adventures in Psychedelics",
+      "author": "Netflix (2020)",
+      "url": "https://en.wikipedia.org/wiki/Have_a_Good_Trip:_Adventures_in_Psychedelics",
+      "notes": "Beginner. Funny, light-hearted trip stories from celebrities, with safety tips along the way."
+    },
+    {
+      "material": "Magic Medicine",
+      "author": "Monty Wates (2018)",
+      "url": "",
+      "notes": "Beginner. A British film following patients in Imperial College London's psilocybin trial for depression."
+    },
+    {
+      "material": "Dosed",
+      "author": "Tyler Chandler (2019)",
+      "url": "",
+      "notes": "Intermediate. A raw, real story of one woman using psilocybin and other plant medicines to break free from addiction and depression."
+    },
+    {
+      "material": "Descending the Mountain",
+      "author": "Maziar Ghaderi (2021)",
+      "url": "",
+      "notes": "Intermediate. Zen meditators take part in a psilocybin study at Johns Hopkins."
+    },
+    {
+      "material": "Psychedelia",
+      "author": "Documentary (2021)",
+      "url": "",
+      "notes": "Intermediate. A documentary on the new science of psychedelic therapy and end-of-life distress (2021)."
+    },
+    {
+      "material": "Journeys",
+      "author": "Christopher Cramer (2026)",
+      "url": "https://www.krwg.org/krwg-news/2026-09-21/new-psilocybin-documentary-journeys-examines-psychedelic-use-in-therapy",
+      "notes": "New. A two-hour deep dive into psilocybin-assisted therapy, made over two years."
+    },
+    {
+      "material": "Peaking: Psychedelics and the Pursuit of Happiness",
+      "author": "Jordan Kronick (2026)",
+      "url": "https://www.wweek.com/arts/movies/2026/09/23/documentary-on-psychedelics-shows-real-deal-trips/",
+      "notes": "New. Real footage of people's journeys on psilocybin and other psychedelics, plus their history."
+    },
+    {
+      "material": "Neurons to Nirvana",
+      "author": "Oliver Hockenhull (2013)",
+      "url": "",
+      "notes": "Advanced. Scientists and thinkers on psychedelic medicine, from psilocybin to ayahuasca."
+    }
+  ],
+  "health": [
+    {
+      "material": "Samaritans",
+      "author": "Free, 24/7, UK and Ireland",
+      "url": "https://www.samaritans.org",
+      "notes": "Call 116 123 any time, about anything. If you're in crisis, reach out to someone first."
+    },
+    {
+      "material": "Mind",
+      "author": "UK mental health charity",
+      "url": "https://www.mind.org.uk",
+      "notes": "Clear, kind information on mental health and where to get support."
+    },
+    {
+      "material": "Talk to FRANK",
+      "author": "UK drug information service",
+      "url": "https://www.talktofrank.com",
+      "notes": "Honest, confidential information about drugs, including magic mushrooms. Call 0300 123 6600."
+    },
+    {
+      "material": "Drugs and Me",
+      "author": "Harm reduction information",
+      "url": "https://www.drugsand.me",
+      "notes": "Easy-to-read guides on set and setting, mixing drugs, and mental health."
+    },
+    {
+      "material": "The Loop",
+      "author": "UK drug checking charity",
+      "url": "https://wearetheloop.org",
+      "notes": "Drug checking and harm reduction at festivals and in some UK cities."
+    },
+    {
+      "material": "TripSit",
+      "author": "Harm reduction community",
+      "url": "https://tripsit.me",
+      "notes": "Information on dangerous combinations, plus live chat support."
+    },
+    {
+      "material": "DanceSafe",
+      "author": "Harm reduction charity",
+      "url": "https://dancesafe.org",
+      "notes": "Safety information and testing kits."
+    },
+    {
+      "material": "Zendo Project",
+      "author": "Psychedelic harm reduction (MAPS)",
+      "url": "https://zendoproject.org",
+      "notes": "Guidance on supporting someone through a difficult psychedelic experience."
+    },
+    {
+      "material": "Fireside Project",
+      "author": "Psychedelic peer support line",
+      "url": "https://firesideproject.org",
+      "notes": "Free peer support during and after psychedelic experiences (US-based, with an app)."
+    },
+    {
+      "material": "Psychedelic Support",
+      "author": "Integration directory",
+      "url": "https://psychedelic.support",
+      "notes": "Find integration circles, therapists and resources for making sense of a journey."
+    }
+  ],
+  "studies": [
+    {
+      "material": "A single dose of psilocybin for recurrent depression (Sweden)",
+      "author": "JAMA Network Open, November 2026",
+      "url": "https://doi.org/10.1001/jamanetworkopen.2026.12589",
+      "notes": "35 people. Depression improved within days. 53% were in remission at 6 weeks, against 6% with placebo. By one year the difference had faded."
+    },
+    {
+      "material": "How psilocybin builds new brain connections",
+      "author": "Nature Neuroscience, October 2026 (UC Santa Cruz)",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261104012308.htm",
+      "notes": "Lab study showing psilocybin quickly helps brain cells form new connections and helps them mature."
+    },
+    {
+      "material": "Compass COMP360: FDA application submitted",
+      "author": "Compass Pathways, November 2026",
+      "url": "https://www.psychiatrictimes.com/view/nda-submission-complete-comp360-psilocybin-for-treatment-resistant-depression",
+      "notes": "After two phase 3 trials in over 1,000 people with treatment-resistant depression, it could become the first approved psilocybin medicine, possibly in 2027."
+    },
+    {
+      "material": "PsiDeR: the first NHS psilocybin trial",
+      "author": "Nature Medicine, August 2026 (King's College London)",
+      "url": "https://lifesciencesweek.co.uk/mental-health-in-2026-a-promising-drug-trial-a-system-under-strain-and-a-new-risk-nobody-regulated-in-time/",
+      "notes": "60 people with treatment-resistant depression. A large difference at 3 weeks, though most people could tell which treatment they'd had."
+    },
+    {
+      "material": "Psilocybin therapy for veterans with severe PTSD",
+      "author": "Communications Medicine, 2026",
+      "url": "https://www.nature.com/articles/s43856-026-01767-4",
+      "notes": "Small open-label pilot. Large improvements in PTSD symptoms at one month, with no rise in suicidal thoughts."
+    },
+    {
+      "material": "Psilocybin for depression: 15 trials pooled",
+      "author": "Nature Mental Health meta-analysis, April 2026",
+      "url": "https://coloradopsychedelichealing.com/blog/psilocybin-depression-study-2026/",
+      "notes": "801 people across 15 randomised trials. Nearly three times the response rate and over four times the remission rate of control groups."
+    },
+    {
+      "material": "Psilocybin versus nicotine patches for quitting smoking",
+      "author": "JAMA Network Open, 2026 (Johns Hopkins)",
+      "url": "https://isha.health/post/apa-2026-volkow-psychedelics-addiction",
+      "notes": "40.5% had stopped smoking at 6 months after psilocybin, against 10% with patches."
+    },
+    {
+      "material": "Psilocybin for anorexia",
+      "author": "British Journal of Psychiatry, July 2026",
+      "url": "https://www.smithsonianmag.com/science-nature/could-psilocybin-help-treat-anorexia-a-small-clinical-trial-suggests-the-psychedelic-may-make-patients-more-open-to-recovery-180989261/",
+      "notes": "Small trial: 18 of 21 people improved, and symptoms stayed lower for some after a year. Not a cure, and results varied."
+    },
+    {
+      "material": "EPISODE: a mixed result for treatment-resistant depression",
+      "author": "JAMA Psychiatry, March 2026 (Germany)",
+      "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/pu.31461",
+      "notes": "144 people. Depression scores improved, but the trial missed its main goal at 6 weeks. A useful reminder that results vary."
+    },
+    {
+      "material": "Psilocybin for alcohol use disorder: follow-up",
+      "author": "2026 open-label extension of a phase 2 trial",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42913354/",
+      "notes": "Builds on the 2022 NYU trial. Well tolerated with no serious side effects, and most people who entered abstinent stayed that way."
+    }
+  ],
+  "docs": [
+    {
+      "material": "Seeking the Magic Mushroom",
+      "author": "R. Gordon Wasson, LIFE magazine, 13 May 1957",
+      "url": "https://en.wikipedia.org/wiki/Seeking_the_Magic_Mushroom",
+      "notes": "The famous article about María Sabina's mushroom ceremony in Mexico that introduced magic mushrooms to the West."
+    },
+    {
+      "material": "The Good Friday Experiment",
+      "author": "Marsh Chapel, Boston, 1962",
+      "url": "https://en.wikipedia.org/wiki/Marsh_Chapel_Experiment",
+      "notes": "An early study of psilocybin and mystical experience in divinity students."
+    },
+    {
+      "material": "Convention on Psychotropic Substances",
+      "author": "United Nations, 1971",
+      "url": "https://en.wikipedia.org/wiki/Convention_on_Psychotropic_Substances",
+      "notes": "The international treaty that put psilocybin under the strictest controls worldwide."
+    },
+    {
+      "material": "Misuse of Drugs Act 1971",
+      "author": "UK legislation",
+      "url": "https://www.legislation.gov.uk/ukpga/1971/38",
+      "notes": "The UK law under which psilocybin and magic mushrooms are Class A."
+    },
+    {
+      "material": "2020 Oregon Ballot Measure 109",
+      "author": "Oregon, USA, 2020",
+      "url": "https://en.wikipedia.org/wiki/2020_Oregon_Ballot_Measure_109",
+      "notes": "The first US state vote to create regulated psilocybin services for adults."
+    },
+    {
+      "material": "FDA rolling review and priority voucher for COMP360",
+      "author": "April 2026",
+      "url": "https://pharmexec.com/view/fda-priority-voucher-compass-psychedelic-treatment-resistant-depression",
+      "notes": "How the US regulator sped up its review of psilocybin for treatment-resistant depression."
+    },
+    {
+      "material": "Government response on Schedule 1 research barriers",
+      "author": "UK Home Office, July 2025",
+      "url": "https://psychedelichealth.co.uk/2025/08/18/heres-everything-you-need-to-know-about-the-governments-response-on-rescheduling-psychedelics-for-clinical-research/",
+      "notes": "The government agreed in principle to make research with drugs like psilocybin easier."
+    },
+    {
+      "material": "Parliamentary answer: rescheduling psilocybin for research",
+      "author": "UK Parliament written question, October 2025",
+      "url": "https://questions-statements.parliament.uk/written-questions/detail/2025-10-27/85461/",
+      "notes": "The Home Office's official position on psilocybin and research."
+    },
+    {
+      "material": "Psilocybin in the UK: the 2026 picture",
+      "author": "Psychedelic Health, October 2026",
+      "url": "https://psychedelichealth.co.uk/2026/10/02/psilocybin-in-the-uk-research-regulation-and-access-landscape-in-2026/",
+      "notes": "Where UK research, regulation and access stand right now."
+    },
+    {
+      "material": "UK psychedelic law explained",
+      "author": "Psychedelics.co.uk, 2026",
+      "url": "https://psychedelics.co.uk/guides/uk-psychedelic-law",
+      "notes": "A plain-English guide to Schedule 1 and Schedule 2, and what rescheduling would mean."
+    }
+  ]
+}
