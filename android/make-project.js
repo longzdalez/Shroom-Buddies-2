@@ -24,7 +24,7 @@ const SITE = 'https://longzdalez.github.io/Shroom-Buddies-2/';
     maskableIconUrl: SITE + 'img/icon-white-maskable.png',
     appVersionCode: VERSION_CODE,
     appVersionName: VERSION_NAME,
-    enableNotifications: false,
+    enableNotifications: true,
     fallbackType: 'customtabs',
     orientation: 'portrait',
     signingKey: { path: './upload.keystore', alias: 'upload' },
