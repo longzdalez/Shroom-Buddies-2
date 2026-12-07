@@ -1,12 +1,35 @@
 {
   "items": [
     {
+      "id": "2026-12-07",
+      "date": "7 Dec 2026",
+      "features": [
+        {
+          "icon": "🧾",
+          "title": "Habits",
+          "text": "On the Graph page, log other things with an amount: tobacco, alcohol, weed, sugary and fatty foods and more. Add your own, change the units, and show them as dashed lines on the graph to see how they connect with how you feel. They never appear on Home."
+        }
+      ]
+    },
+    {
       "id": "2026-12-04",
       "date": "4 Dec 2026",
       "features": [
-        { "icon": "⭐", "title": "Stars on your ratings", "text": "Mood, Energy, Focus and the rest now have a ⭐ at the end of the 1 to 5 row. Give every measure on your Home screen a ⭐ and the day becomes a Star Day automatically." },
-        { "icon": "🍄", "title": "Mushrooms on the calendar", "text": "On the Tracker calendar, a day with a microdose shows a small mushroom. Any bigger dose shows a bigger mushroom with the grams." },
-        { "icon": "ⓘ", "title": "Info on every practice idea", "text": "In Practices, tap Info next to any idea to see why people do it, how to do it, and links to read and watch." }
+        {
+          "icon": "⭐",
+          "title": "Stars on your ratings",
+          "text": "Mood, Energy, Focus and the rest now have a ⭐ at the end of the 1 to 5 row. Give every measure on your Home screen a ⭐ and the day becomes a Star Day automatically."
+        },
+        {
+          "icon": "🍄",
+          "title": "Mushrooms on the calendar",
+          "text": "On the Tracker calendar, a day with a microdose shows a small mushroom. Any bigger dose shows a bigger mushroom with the grams."
+        },
+        {
+          "icon": "ⓘ",
+          "title": "Info on every practice idea",
+          "text": "In Practices, tap Info next to any idea to see why people do it, how to do it, and links to read and watch."
+        }
       ]
     }
   ]
