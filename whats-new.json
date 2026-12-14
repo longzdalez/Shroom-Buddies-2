@@ -1,6 +1,17 @@
 {
   "items": [
     {
+      "id": "2026-12-14",
+      "date": "14 Dec 2026",
+      "features": [
+        {
+          "icon": "🌿",
+          "title": "Take what works for you",
+          "text": "A note in ✨ Why Shroom Buddies? (top of Settings): you don't need every feature. They're options to help and inspire you. Pick the few that suit you and explore."
+        }
+      ]
+    },
+    {
       "id": "2026-12-07",
       "date": "7 Dec 2026",
       "features": [

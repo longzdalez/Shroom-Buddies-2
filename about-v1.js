@@ -124,7 +124,9 @@ function whyCard() {
     ${open ? `<div class="folder-body why-body">
     <p>Many people find that psilocybin mushrooms, together with looking after themselves, lift their <b>mood</b>, <b>energy</b> and <b>focus</b>. Shroom Buddies is here to help you see whether that's true for <b>you</b>.</p>
     <p>Each day you can note how you feel, your mushroom days, your practices, what you eat and your journal. Over time the <b>📈 Graph</b> puts it all side by side, so you can see in front of your own eyes what seems to make a difference for you.</p>
-    <p>None of it is compulsory: add as much or as little as you like. But the more you put in, the clearer your picture becomes. Seeing your own progress can build belief, and belief can help keep you going.</p>
+    <h3>🌿 Take what works for you</h3>
+    <p>You may not need all of the features in this app. Maybe none of them, and that's completely fine. They're here as <b>options</b>: things that may help you, or inspire you to try a practice you hadn't thought of.</p>
+    <p>It isn't about doing everything on the list. Pick the few things that feel right for you, leave the rest, and explore. Add as much or as little as you like. If you do log more, your picture gets clearer, and seeing your own progress can build belief, which can help keep you going.</p>
     <h3>💬 More than a tracker</h3>
     <p>Shroom Buddies is also a community. In our private forum for like-minded people, the <b>Message Centre</b>, you can share your experiences, ask questions and support each other, anonymously under a username if you prefer.${(ui.site || {}).firebase ? ' Tap the 💬 bubble at the top to join in.' : ' <i>(Coming soon.)</i>'}</p>
     <p><b>We're here to help.</b> Reach us through the forum and we'll give you as much guidance as we can, from the wisdom of our experience and research.</p>
